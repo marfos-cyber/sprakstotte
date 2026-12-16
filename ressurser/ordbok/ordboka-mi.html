@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordboka mi</title>
+<meta name="claude:search" content="En enkel ordbok-app for elever som lærer norsk. Eleven sier eller skriver et ord på morsmålet sitt og får det norske ordet på bokmål eller nynorsk, med alle bøyningsformer: substantiv i entall og flertall, ubestemt og bestemt form, verb i infinitiv, presens, preteritum og perfektum, og adjektiv med gradbøying. Har uttale, eksempelsetning og en liste over egne ord.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10172b);--ink:light-dark(#14213d,#f1f4ff);--soft:light-dark(#56607a,#aeb7d3);--sun:#ffd23f;--navy:#14213d;--tom:#ff5a36;--card:light-dark(#f5f6fa,#1a2440);--line:light-dark(#e2e5ee,#2c385c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:700}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{font-family:Outfit,sans-serif;font-weight:800;font-size:24px;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--sun);color:var(--navy);font-style:normal;font-size:20px}
+.seg{display:inline-flex;background:#26365e;border-radius:14px;padding:4px}
+.seg button{background:transparent;color:#cfd8f5;min-height:40px;padding:0 16px;border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--navy)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><i>Å</i>Ordboka mi</div>
+    <div class="seg" role="group" aria-label="Målform">
+      <button id="bm" aria-pressed="true">Bokmål</button>
+      <button id="nn" aria-pressed="false">Nynorsk</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--sun);color:var(--navy);padding:28px 0 34px}
+.hero h1{font-size:clamp(32px,6vw,50px);font-weight:800}
+.hero p{margin:8px 0 18px;font-size:18px;max-width:52ch}
+.lang{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.lang label{font-weight:700}
+.lang select{min-height:46px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);padding:0 12px;font-size:16px;font-weight:700}
+.search{display:flex;gap:10px;align-items:center;background:#fff;border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--navy)}
+.search input{flex:1;border:0;background:transparent;font-size:clamp(18px,3vw,24px);padding:8px 6px;color:var(--navy);outline:none}
+.speak{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:16px}
+.speak[hidden]{display:none}
+.mic{display:flex;align-items:center;gap:14px;background:var(--tom);color:#fff;border-radius:999px;padding:10px 26px 10px 10px;min-height:76px;text-align:left;box-shadow:0 6px 0 var(--navy)}
+.mic:active{transform:translateY(3px);box-shadow:0 3px 0 var(--navy)}
+.micicon{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;color:var(--tom);display:grid;place-items:center}
+.micicon svg{width:30px;height:30px}
+.miclabel b{display:block;font-family:Outfit,sans-serif;font-size:22px;line-height:1.1}
+.miclabel small{display:block;font-size:15px;font-weight:400;opacity:.95}
+.mic[data-on=true]{background:var(--navy);animation:pulse 1.2s infinite}
+.mic[data-on=true] .micicon{color:var(--navy)}
+.src{display:inline-flex;flex-wrap:wrap;gap:6px;background:rgba(20,33,61,.12);border-radius:14px;padding:4px;margin-bottom:10px}
+.src button{background:transparent;color:var(--navy);min-height:40px;padding:0 14px;border-radius:10px;font-weight:700}
+.src button[aria-pressed=true]{background:var(--navy);color:#fff}
+.mic.no{background:#fff;color:var(--navy)}
+.mic.no .micicon{background:var(--navy);color:#fff}
+.mic.no[data-on=true]{background:var(--navy);color:#fff}
+.mic.no[data-on=true] .micicon{background:#fff;color:var(--navy)}
+.or{font-weight:700;font-size:17px;width:100%}
+@media(max-width:520px){.mic{width:100%}.or{width:100%}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,54,.6)}100%{box-shadow:0 0 0 16px rgba(255,90,54,0)}}
+.go{flex:none;background:var(--navy);color:#fff;min-height:58px;border-radius:16px;padding:0 22px;font-size:18px}
+.hint{font-size:15px;margin:12px 0 0;min-height:1.5em}
+.kbtip{font-size:14px;margin:4px 0 0;opacity:.85}
+@media(max-width:520px){.go{padding:0 14px}.search{flex-wrap:wrap}.search input{flex-basis:100%;order:-1}.go{flex:1}}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <h1>Si eller skriv ordet.</h1>
+    <p>Si eller skriv ordet <b>på morsmålet ditt eller på norsk</b>. Du får det norske ordet, oversettelsen og alle formene.</p>
+    <div class="lang">
+      <label for="lang">Morsmålet mitt:</label>
+      <select id="lang"></select>
+    </div>
+    <div class="speak" id="speakrow">
+      <button type="button" class="mic" id="mic">
+        <span class="micicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <span class="miclabel"><b id="micTitle">Trykk og si ordet</b><small id="micSub">Snakk på morsmålet ditt</small></span>
+      </button>
+      <button type="button" class="mic no" id="micNo">
+        <span class="micicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <span class="miclabel"><b id="noTitle">Si ordet på norsk</b><small id="noSub">Snakk på norsk</small></span>
+      </button>
+      <span class="or">… eller skriv ordet:</span>
+    </div>
+    <div class="src" role="group" aria-label="Språket du skriver på">
+      <button type="button" id="srcMt" aria-pressed="true">Jeg skriver på <span id="srcMtName">morsmålet</span></button>
+      <button type="button" id="srcNo" aria-pressed="false">Jeg skriver på norsk</button>
+    </div>
+    <form class="search" id="form" autocomplete="off">
+      <input id="q" dir="auto" placeholder="Skriv ordet …" aria-label="Ordet" enterkeyhint="search">
+      <button class="go" id="go" type="submit">Finn ordet</button>
+    </form>
+    <p class="hint" id="hint"></p>
+  </div>
+</section>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:20px}
+.empty{color:var(--soft);text-align:center;padding:30px 0}
+.empty b{display:block;font-family:Outfit,sans-serif;font-size:22px;color:var(--ink);margin-bottom:4px}
+.alts{background:var(--sun);color:var(--navy);border-radius:20px;padding:16px;margin-bottom:16px}
+.alts h2{font-size:22px;margin:0 0 4px}
+.alts p{margin:0 0 12px;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.tabs button{background:#fff;color:var(--navy);border:3px solid transparent;min-height:72px;padding:10px 14px;text-align:left;border-radius:16px;display:flex;gap:12px;align-items:center;font-weight:700}
+.tabs button .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Outfit,sans-serif}
+.tabs button b{display:block;font-family:Outfit,sans-serif;font-size:22px;line-height:1.1}
+.tabs button small{display:block;font-weight:400;font-size:14px}
+.tabs button[aria-pressed=true]{border-color:var(--navy);box-shadow:0 4px 0 var(--navy)}
+.tabs button[aria-pressed=true] .n{background:var(--tom)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sugg span{font-weight:700;font-size:15px}
+.sugg button{background:var(--sun);color:var(--navy);min-height:40px;padding:0 14px;border-radius:99px;font-size:16px}
+.count{display:inline-block;background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:10px}
+.res{border:2px solid var(--line);border-radius:24px;padding:22px}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.word{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(42px,9vw,72px);line-height:1;color:var(--ink)}
+.spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--sun);color:var(--navy);display:grid;place-items:center}
+.spk svg{width:26px;height:26px}
+.chip{display:inline-block;background:var(--tom);color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.chip.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.tr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tr .eq{font-family:Outfit,sans-serif;font-size:clamp(28px,5vw,40px);color:var(--soft);font-weight:500}
+.tr .mt{font-size:clamp(28px,5vw,40px);font-weight:700;color:var(--tom);line-height:1.1}
+.def{font-size:19px;margin:12px 0 0;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.boy{margin-top:20px}
+.boy h3{font-size:18px;margin:0 0 8px}
+.bt{border-collapse:collapse;margin:0 0 12px;max-width:100%}
+.bt th,.bt td{border:2px solid var(--line);padding:8px 14px;text-align:left}
+.bt th{background:var(--card);font-weight:700;font-size:15px}
+.bt th.sub{font-weight:400;font-style:italic;font-size:14px}
+.bt td{font-size:20px;cursor:pointer;white-space:nowrap}
+.bt td:hover{background:var(--sun);color:var(--navy)}
+.bt td:hover i{color:var(--navy)}
+.bt i{color:var(--soft);font-style:italic}
+.tip{font-size:13px;color:var(--soft);margin:0}
+.opt{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--tom)}
+.opt a{color:var(--ink);font-weight:700}
+@media(max-width:600px){
+ .bt,.bt tbody,.bt tr{display:block;width:100%}
+ .bt thead{display:none}
+ .bt td{display:flex;justify-content:space-between;gap:12px;border-width:0 0 2px;padding:10px 4px;white-space:normal}
+ .bt td::before{content:attr(data-l);font-size:14px;color:var(--soft);font-style:italic;align-self:center}
+}
+.ex{margin-top:20px;padding:14px 16px;border-left:5px solid var(--sun);background:var(--card);border-radius:0 14px 14px 0}
+.ex p{margin:0}.ex .t{color:var(--soft);font-size:15px;margin-top:4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;font-size:14px;color:var(--soft)}
+.foot a{color:var(--ink);font-weight:700}
+.save{background:var(--navy);color:#fff}
+:root[data-theme=dark] .save{background:var(--sun);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .save{background:var(--sun);color:var(--navy)}}
+.load{display:flex;gap:12px;align-items:center;padding:30px 0;font-size:18px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--tom);animation:b 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s;background:var(--sun)}.dot:nth-child(3){animation-delay:.4s;background:var(--navy)}
+:root[data-theme=dark] .dot:nth-child(3){background:#fff}
+@keyframes b{to{transform:translateY(-10px)}}
+.err{background:var(--card);border-radius:18px;padding:18px}
+.err a{color:var(--ink);font-weight:700}
+</style>
+<main class="wrap" id="main" aria-live="polite">
+  <div class="empty"><b>Hvilket ord vil du lære?</b>Trykk på en av knappene og si ordet på morsmålet eller på norsk – eller skriv det i feltet.</div>
+</main>
+
+<style>
+.mine{padding:10px 0 50px}
+.mine h2{font-size:24px;margin-bottom:10px}
+.mine ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.mine li button{background:var(--card);border:2px solid var(--line);min-height:40px;font-weight:700;padding:0 14px}
+.mine li button span{color:var(--soft);font-weight:400;margin-left:6px}
+.mine .clr{background:transparent;color:var(--soft);font-weight:400;text-decoration:underline;min-height:40px;padding:0 6px}
+.mine[hidden]{display:none}
+</style>
+<section class="mine wrap" id="mine" hidden>
+  <h2>Ordene mine</h2>
+  <ul id="mylist"></ul>
+  <button class="clr" id="clear">Tøm listen</button>
+</section>
+
+<script>
+{
+const LANGS=[
+ ['ar','العربية – arabisk','ar-SA'],['fa','دری – dari','fa-IR'],['ps','پښتو – pashto','ps-AF'],['ti','ትግርኛ – tigrinja','ti-ER'],
+ ['so','Soomaali – somali','so-SO'],['rw','Ikinyarwanda – kinyarwanda','rw-RW'],['rw-kb','Kinyabwisha – kinyabwisha (kinyarwanda-dialekt)','rw-RW'],['uk','Українська – ukrainsk','uk-UA'],['ru','Русский – russisk','ru-RU'],['pl','Polski – polsk','pl-PL'],
+ ['lt','Lietuvių – litauisk','lt-LT'],['ku','Kurdî – kurdisk','ku'],['tr','Türkçe – tyrkisk','tr-TR'],['th','ไทย – thai','th-TH'],
+ ['tl','Tagalog – filippinsk','fil-PH'],['es','Español – spansk','es-ES'],['fr','Français – fransk','fr-FR'],['de','Deutsch – tysk','de-DE'],['en','English – engelsk','en-GB']
+];
+const $=id=>document.getElementById(id);
+const invis=t=>String(t||'').normalize('NFC').replace(/[\u0000-\u001F\u007F-\u009F\u00A0\u00AD\u1680\u180E\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF\uFFF9-\uFFFC]/g,' ').replace(/\s+/g,' ').trim();
+const nopunct=t=>invis(t).replace(/[\s.!?,;:。،؛؟…"'«»]+$/u,'').replace(/^[\s"'«»¿¡]+/u,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let mal=store.get('ob-mal','bm'), lang=store.get('ob-lang','ar'), mine=store.get('ob-mine',[]);
+let result=null, pick=0;
+let spoken='', partial='', askedMic=false, srAlts=[];
+let sample=null, dict=null, tts=null, rec=null, listening=false;
+
+$('lang').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('');
+$('lang').value=lang;
+$('lang').addEventListener('change',e=>{lang=e.target.value;store.set('ob-lang',lang);micLabel();setSrc(src)});
+function setMal(m){mal=m;store.set('ob-mal',m);$('bm').setAttribute('aria-pressed',m==='bm');$('nn').setAttribute('aria-pressed',m==='nn');}
+setMal(mal);
+$('bm').addEventListener('click',()=>{setMal('bm');if(result)search(result.kilde)});
+$('nn').addEventListener('click',()=>{setMal('nn');if(result)search(result.kilde)});
+const langName=()=>{const l=LANGS.find(x=>x[0]===lang);return l?l[1].split('–').pop().trim():'morsmålet'};
+
+/* ---------- Claude capabilities (only inside claude.ai) ---------- */
+let C=null, samplePromise=null;
+const getC=()=>{try{return (window.claude&&typeof window.claude.use==='function')?window.claude:null}catch(e){return null}};
+const inClaude=(()=>{try{return window.self!==window.top||/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)}catch(e){return true}})();
+function initClaude(){
+  C=getC(); if(!C)return false;
+  samplePromise=C.use('sample').then(s=>{sample=s;return s}).catch(()=>null);
+  C.use('dictation').then(d=>{$('speakrow').hidden=false;
+    if(!d)return;dict=d;setTimeout(micLabel,0);$('speakrow').hidden=false;
+    d.onPartial(({text})=>{partial=text;$('q').value=nopunct((spoken+(text?' '+text:'')).trim())});
+    d.onFinal(({text})=>{spoken=(spoken+text).trim();partial='';$('q').value=nopunct(spoken)});
+    d.onState(({state,reason})=>{
+      listening=state!=='idle';micLabel();
+      if(state==='starting')$('hint').textContent='Starter mikrofonen …';
+      else if(state==='listening')$('hint').textContent='Jeg hører … Si ordet. Trykk på knappen igjen når du er ferdig.';
+      else if(state==='finishing')$('hint').textContent='Et øyeblikk …';
+      else{
+        const w=(spoken||partial||'').trim();
+        if(reason==='stopped'||reason==='viewer_stopped'){
+          $('hint').textContent=w?'':'Jeg hørte ikke noe ord. Prøv igjen, eller skriv ordet.';
+          if(w)search(w);
+        }else{showMicError(reason);if(reason==='unavailable'&&active==='no')noIdx++}
+      }});
+  }).catch(()=>{$('speakrow').hidden=false});
+  C.use('tts').then(t=>{tts=t}).catch(()=>{});
+  micLabel&&setTimeout(micLabel,0);
+  return true;
+}
+if(!initClaude()){ let n=0; const iv=setInterval(()=>{if(initClaude()||++n>50)clearInterval(iv)},100); }
+/* Browser speech recognition when opened as a file in Chrome/Edge */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!C)$('speakrow').hidden=false;
+
+
+let active='mt', noIdx=0, src=store.get('ob-src','mt');
+function setSrc(v){src=v;store.set('ob-src',v);$('srcMt').setAttribute('aria-pressed',v==='mt');$('srcNo').setAttribute('aria-pressed',v==='no');
+  const ln=langName().replace(/\s*\(.*\)/,'');$('srcMtName').textContent=ln;
+  $('q').placeholder=v==='no'?'Skriv ordet på norsk …':'Skriv ordet på '+ln+' …';}
+$('srcMt').addEventListener('click',()=>{setSrc('mt');$('q').focus()});
+$('srcNo').addEventListener('click',()=>{setSrc('no');$('q').focus()});
+const NO_CODES=['no','nb',undefined];
+function micClick(which){
+  if(listening){ if(dict)dict.stop().catch(()=>{}); else if(rec)rec.stop(); return }
+  active=which; setSrc(which);
+  if(dict){
+    spoken='';partial='';$('q').value='';
+    const code=which==='no'?NO_CODES[Math.min(noIdx,2)]:lang.split('-')[0];
+    dict.start(code?{language:code}:undefined).catch(e=>{showMicError(e&&e.code);if(e&&e.code==='unavailable'&&which==='no')noIdx++});
+    micLabel();return;
+  }
+  if(SR&&!C){
+    try{
+      rec=new SR();rec.lang=which==='no'?'nb-NO':((LANGS.find(l=>l[0]===lang)||[])[2]||'en-GB');rec.interimResults=true;rec.maxAlternatives=5;
+      rec.onresult=e=>{let t='';const al=[];for(const r of e.results){t+=r[0].transcript;if(r.isFinal)for(let k=1;k<r.length;k++)al.push(nopunct(r[k].transcript))}$('q').value=nopunct(t);srAlts=al};
+      rec.onstart=()=>{listening=true;micLabel();$('hint').textContent='Jeg hører … Si ordet.'};
+      rec.onerror=e=>{
+        if(e&&e.error==='not-allowed'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!askedMic){
+          askedMic=true;
+          navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());$('hint').textContent='Mikrofonen er klar. Trykk på knappen igjen og si ordet.'})
+            .catch(()=>{$('hint').textContent='Fikk ikke tilgang til mikrofonen. Trykk på aA eller hengelåsen i adressefeltet og tillat mikrofon, og prøv igjen.'});
+        }else if(e&&/not-allowed|service-not-allowed/.test(e.error)){$('hint').textContent='Fikk ikke tilgang til mikrofonen. Trykk på aA eller hengelåsen i adressefeltet og tillat mikrofon, og prøv igjen.'}
+        else if(e&&e.error==='no-speech'){$('hint').textContent='Jeg hørte ikke noe. Trykk og si ordet igjen.'}
+        else if(e&&e.error==='language-not-supported'){$('hint').textContent='Nettleseren forstår ikke dette språket. Skriv ordet i stedet.'}
+        else $('hint').textContent='Mikrofonen forsto ikke ordet. Prøv igjen.'};
+      rec.onend=()=>{listening=false;micLabel();if($('hint').textContent.startsWith('Jeg hører'))$('hint').textContent='';setTimeout(()=>{if($('q').value.trim())search($('q').value,srAlts)},500)};
+      $('q').value='';srAlts=[];rec.start();
+    }catch(e){kbHint()}
+    return;
+  }
+  kbHint();
+}
+function kbHint(){
+  listening=false;micLabel();
+  $('q').value='';$('q').focus();
+  $('hint').textContent='Trykk på mikrofonen på tastaturet og si ordet.';
+}
+$('mic').addEventListener('click',()=>micClick('mt'));
+$('micNo').addEventListener('click',()=>micClick('no'));
+
+function micLabel(){
+  const onMt=listening&&active==='mt', onNo=listening&&active==='no';
+  $('mic').dataset.on=onMt; $('micNo').dataset.on=onNo;
+  $('micTitle').textContent=onMt?'Trykk når du er ferdig':'Si ordet på '+langName().replace(/\s*\(.*\)/,'');
+  $('micSub').textContent=onMt?'Jeg hører på deg …':'Trykk og snakk';
+  $('noTitle').textContent=onNo?'Trykk når du er ferdig':'Si ordet på norsk';
+  $('noSub').textContent=onNo?'Jeg hører på deg …':'Trykk og snakk';
+}
+function showMicError(code){
+  const m={not_granted:'Mikrofonen er ikke tillatt. Skriv ordet i stedet.',
+    unavailable:active==='no'?'Mikrofonen fant ikke norsk. Trykk en gang til, eller skriv ordet.':'Mikrofonen forstår ikke '+langName()+' ennå. Skriv ordet i stedet.',
+    rate_limited:'Mikrofonen er opptatt. Vent litt og prøv igjen.',
+    dismissed:'Trykk på mikrofonen igjen og velg «Tillat».',
+    hidden:'Mikrofonen stoppet. Trykk på den igjen.',
+    no_gesture:'Trykk på mikrofonen igjen.'};
+  $('hint').textContent=m[code]||(code==='stopped'?'':'Mikrofonen virker ikke nå. Skriv ordet i stedet.');
+}
+micLabel();setSrc(src);
+$('form').addEventListener('submit',e=>{e.preventDefault();search($('q').value)});
+
+/* ---------- Lookup ---------- */
+const malNavn=()=>mal==='bm'?'bokmål':'nynorsk';
+function prompt(word){
+return `Du er en norsk ordbok for elever som lærer norsk (nivå A1–A2).
+Eleven har skrevet eller sagt dette ordet: "${word}"
+${src==='no'?'Ordet er på NORSK (bokmål eller nynorsk). Tolk det som et norsk ord, selv om det ligner et ord på et annet språk (f.eks. «male» er det norske verbet «male», ikke engelsk «male»).':'Ordet er på '+langName()+' (elevens morsmål). Tolk det som et ord på '+langName()+', selv om det ligner et norsk eller engelsk ord.'} Det kan også være en bøyd form (f.eks. «spiste», «bilene»).
+VIKTIG: Les ordet bokstav for bokstav. Ikke bland det med norske ord som ligner (f.eks. «male» ≠ «måle», «lese» ≠ «løse», «for» ≠ «får», «sove» ≠ «søve»). Hvert treff skal være nøyaktig dette ordet (eller grunnformen av det), og "oversettelse" skal være oversettelsen av akkurat den betydningen som står i "forklaring" (f.eks. «male»: ett treff med betydningen «å gi farge med pensel» = paint, og et eget treff med betydningen «å knuse til pulver», som å male kaffe = grind. Aldri «measure», som er «måle»).
+Hvis ordet ikke finnes på ${langName()}, men er et ord på et annet språk (f.eks. engelsk «work»), bruk det likevel og finn det norske ordet. Svar aldri med tom treffliste hvis ordet finnes på et hvilket som helst språk.
+Ordet kan være litt feilstavet, eller feil gjenkjent av mikrofonen (f.eks. «bunsvil» = «bunnsvill»). Finn da det mest sannsynlige riktige ordet.
+Uansett hvilket språk ordet er på: "ord" skal være den norske grunnformen på ${malNavn()}, og "oversettelse" skal alltid være på ${langName()}. Hvis eleven skrev et norsk ord, er det dette ordet (i grunnform) som skal være første treff.
+
+Oppgave: Finn det vanligste norske ordet på ${malNavn()} (offisiell rettskriving fra Språkrådet, slik som i Bokmålsordboka/Nynorskordboka). Hvis ordet kan bety flere ting, gi inntil 3 treff med ulike betydninger eller ordklasser, det vanligste først.
+
+For hvert treff, fyll ut "boying" etter ordklassen, akkurat som Bokmålsordboka/Nynorskordboka gjør:
+- substantiv: ${mal==='bm'?'{"entall_ubestemt":"en bil","entall_bestemt":"bilen","flertall_ubestemt":"biler","flertall_bestemt":"bilene"}':'{"entall_ubestemt":"ein bil","entall_bestemt":"bilen","flertall_ubestemt":"bilar","flertall_bestemt":"bilane"}'} (med artikkel ${mal==='bm'?'en/ei/et':'ein/ei/eit'} i entall ubestemt, uten noe foran flertall). Oppgi kjønn.
+- verb: ${mal==='bm'?'{"infinitiv":"å spise","presens":"spiser","preteritum":"spiste","presens_perfektum":"har spist","imperativ":"spis!"}':'{"infinitiv":"å lese","presens":"les","preteritum":"las","presens_perfektum":"har lese","imperativ":"les!"}'}
+- adjektiv: {"hankjonn_hunkjonn":"stor","intetkjonn":"stort","bestemt_form":"store","flertall":"store","komparativ":"større","superlativ":"størst"}
+- andre ordklasser: {"grunnform":"..."}
+(Eksemplene over viser bare formatet. Bruk riktige former for ordet, på ${malNavn()}.)
+Bruk former som er tillatt på ${malNavn()}. Ved valgfrie former, velg den vanligste i skolen.
+
+Regler for forklaringen (på ${malNavn()}, nivå A2, slik som i lettlest læremateriell for minoritetsspråklige elever):
+- Skriv forklaringen i PRESENS (f.eks. «som hjelper», «som gjør», ikke «som hjalp»).
+- Maks 12 ord. Bruk bare vanlige hverdagsord som en elev på A2-nivå kan. Ikke bruk vanskelige eller formelle ord (f.eks. ikke «innta», «næring», «betydelig», «utstrekning», «øke strekkstyrken»).
+- Ikke kopier forklaringen fra Bokmålsordboka eller Nynorskordboka. Skriv din egen, enklere forklaring.
+- Substantiv: bruk mønsteret «en/ei/et [vanlig overbegrep] som …». Eksempler: armering = «et nett eller stenger av stål som gjør betongen sterkere», bil = «et kjøretøy med motor som kan frakte folk og ting», lege = «en person som hjelper syke mennesker».
+- Verb: forklaringen skal ALLTID begynne med «å», f.eks. «å [enklere verb] …». Eksempel: armere = «å legge stål inn i betong så den blir sterkere», spise = «å ta mat inn i munnen og svelge den». Synonymer for verb skal også ha «å» foran, f.eks. «(synonym: å ete)».
+- Adjektiv: bruk mønsteret «som er …» eller «når noe er …».
+- Skriv ALDRI «det å …», «det at …» eller en forklaring som bare gjentar ordet eller et ord fra samme familie (f.eks. ikke «det å armere» for armering).
+- Legg gjerne til et synonym i parentes hvis det finnes et vanlig, f.eks. «(synonym: automobil)».
+
+Gi også én eksempelsetning på ${malNavn()} og oversettelsen av den til ${langName()}. VIKTIG: I "eksempel_oversatt" skal oppslagsordet oversettes med NØYAKTIG samme ord som i "oversettelse" (eventuelt bøyd), ikke et annet ord eller synonym. Sjekk dette før du svarer. Regler for eksempelsetningen:
+- Den skal høres naturlig ut, slik en voksen nordmann faktisk sier det i hverdagen. Ikke oversett ord for ord fra andre språk.
+- Bruk faste uttrykk og ordforbindelser riktig. Eksempler: skriv «Jeg sykler til skolen.» eller «Jeg tar bussen til jobben.», ikke «Jeg tar sykkelen til skolen.» Skriv «Jeg har vondt i hodet.», ikke «Hodet mitt gjør vondt.»
+- Bruk oppslagsordet i en vanlig, konkret situasjon fra hverdagen (hjem, skole, jobb, butikk, fritid).
+- Setningen MÅ være en hel setning med subjekt og verbal i PRESENS (ikke preteritum eller perfektum), f.eks. «Vi spiser middag klokka fem.» Ikke bare et uttrykk som «kjøre bil» eller «et stort hus».
+- Nivå A2, som i lettlest læremateriell for voksne innvandrere: vanlige ord, enkel ordstilling (subjekt – verbal – resten), 5–10 ord, korrekt rettskriving og tegnsetting.
+- Ingen setninger om barn, vold, sykdom i detalj eller andre sensitive temaer.
+Les gjennom setningen før du svarer: Ville en norsk lærer godkjent den som naturlig norsk? Hvis ikke, skriv en ny.
+
+Svar KUN med JSON, uten forklaring:
+{"kilde":"${word.replace(/"/g,'')}","treff":[{"ord":"grunnform","ordklasse":"substantiv|verb|adjektiv|adverb|pronomen|preposisjon|konjunksjon|annet","kjonn":"hankjønn|hunkjønn|intetkjønn|","oversettelse":"ordet på ${langName()} (1–3 ord, skrevet med språkets eget alfabet)","forklaring":"kort og enkel forklaring på ${malNavn()} (A2), se reglene for forklaringen","boying":{},"valgfrie_former":true eller false (true hvis ordet har flere tillatte former på ${malNavn()}, f.eks. boka/boken, kastet/kasta),"eksempel":"...","eksempel_oversatt":"..."}]}
+Legg også til feltet "forslag" på øverste nivå: Hvis ordet eleven skrev kan være feilstavet eller feil hørt, gi 2–4 riktige ord på SAMME språk som eleven skrev, som eleven kanskje mente (f.eks. «bunsvil» -> ["bunnsvill"], «skol» -> ["skole","skal"]). Ellers "forslag":[].
+Hvis du ikke finner noe ord, svar {"kilde":"...","treff":[],"forslag":[...]}.`;
+}
+async function search(raw,alts){
+  alts=(alts||[]).filter(Boolean);
+  const word=nopunct((raw||'').trim()); if(!word)return;
+  $('q').value=word;
+  if(!sample&&(samplePromise||inClaude)){
+    $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
+    for(let i=0;i<50&&!samplePromise;i++)await new Promise(r=>setTimeout(r,100));
+    if(samplePromise)await Promise.race([samplePromise,new Promise(r=>setTimeout(r,8000))]);
+  }
+  if(!sample) return apiSearch(word,alts);
+  $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
+  try{
+    const r=await sample.json(prompt(word),{modelTier:'complex'});
+    if(!r||!Array.isArray(r.treff)||!r.treff.length){notFound(word,(r&&r.forslag)||[]);return}
+    if(false){$('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>Sjekk skrivemåten, eller prøv et annet ord.</div>`;return}
+    result=r;result.kilde=word;result.forslag=(r.forslag||[]).filter(f=>f&&f.toLowerCase()!==word.toLowerCase()).slice(0,4);pick=0;render();
+  }catch(e){
+    if(e&&e.code==='not_granted'){sample=null;showOffline(word);return}
+    $('main').innerHTML=`<div class="err"><b>Noe gikk galt.</b><br>${e&&e.code==='rate_limited'?'Vent litt, og prøv igjen.':'Prøv igjen om litt.'}</div>`;
+  }
+}
+/* ---------- Without Claude: Google Translate + Ordbøkene API ---------- */
+const GLANG={fa:'fa-AF','rw-kb':'rw',tl:'tl',ku:'ku'};
+const gcode=l=>GLANG[l]||l;
+async function gtrans(text,sl,tl){
+  const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&dt=qca&sl='+encodeURIComponent(sl)+'&tl='+encodeURIComponent(tl)+'&q='+encodeURIComponent(text);
+  const res=await fetch(u); if(!res.ok)throw new Error('gt '+res.status);
+  const d=await res.json();
+  const main=(d[0]||[]).map(x=>x&&x[0]||'').join('').trim();
+  const alts=[];(d[1]||[]).forEach(e=>{(e&&e[1]||[]).forEach(w=>{if(w&&!alts.includes(w))alts.push(w)})});
+  let fix='';try{if(Array.isArray(d[7])&&d[7][1])fix=String(d[7][1]).replace(/<[^>]*>/g,'').trim()}catch(e){}
+  return {main,alts,src:d[2]||'',fix};
+}
+const ENT={el:'eller',e_l:'eller lignende',overf:'i overført betydning',jf:'jf.',mots:'motsatt',subst:'substantiv',s_adv:'som adverb',fork_ing:'forkorting',dvs:'det vil si',bl_a:'blant annet',f_eks:'for eksempel',o_l:'og lignende',m_m:'med mer'};
+function txt(c){
+  if(!c)return''; let i=0; const items=c.items||[];
+  return String(c.content||'').replace(/\$/g,()=>{const it=items[i++]||{};
+    if(it.type_==='article_ref')return (it.lemmas&&it.lemmas[0]&&it.lemmas[0].lemma)||'';
+    if(it.text)return it.text; if(it.type_==='entity')return ENT[it.id]||''; return ''}).replace(/\s+/g,' ').replace(/\s([,.:;])/g,'$1').trim();
+}
+function walkDefs(defs,out){(defs||[]).forEach(d=>{(d.elements||[]).forEach(e=>{
+  if(e.type_==='definition'){walkDefs([e],out);return}
+  if(e.type_==='explanation'){const t=txt(e);if(t)out.expl.push({t,sense:d.id,refs:(e.items||[]).every(x=>x.type_==='article_ref'||x.type_==='entity')&&/^[\s$,]*$/.test(String(e.content).replace(/\$/g,''))})}
+  if(e.type_==='example'&&e.quote){const t=txt(e.quote);if(t)out.ex.push(t)}
+})})}
+const WC={NOUN:'substantiv',VERB:'verb',ADJ:'adjektiv',ADV:'adverb',PRON:'pronomen',ADP:'preposisjon',CCONJ:'konjunksjon',SCONJ:'subjunksjon',INTJ:'interjeksjon',DET:'determinativ',NUM:'tallord',PROPN:'egennavn'};
+function form(infl,need){const f=infl.find(x=>x.word_form&&need.every(t=>x.tags.includes(t))&&x.tags.length>=need.length&&(need.length===x.tags.length||!x.tags.includes('Pass')&&!x.tags.includes('Adj')));return f?f.word_form:''}
+async function ordbok(dict,w){
+  for(const sc of ['e','i']){
+    const r=await fetch('https://ord.uib.no/api/articles?w='+encodeURIComponent(w)+'&dict='+dict+'&scope='+sc);
+    if(!r.ok)throw new Error('ob'); const j=await r.json(); const ids=(j.articles&&j.articles[dict])||[];
+    if(ids.length)return ids;
+  }
+  return [];
+}
+async function article(dict,id){const r=await fetch('https://ord.uib.no/'+dict+'/article/'+id+'.json');if(!r.ok)throw new Error('art');return r.json()}
+function buildTreff(a){
+  const lem=a.lemmas&&a.lemmas[0]; if(!lem)return null;
+  const pi=(lem.paradigm_info||[]).find(p=>!p.to)||(lem.paradigm_info||[])[0]||{tags:[],inflection:[]};
+  const tags=pi.tags||[], inf=pi.inflection||[], wc=WC[tags[0]]||'annet';
+  const g=tags.includes('Masc')&&tags.includes('Fem')?'hankjønn/hunkjønn':tags.includes('Masc')?'hankjønn':tags.includes('Fem')?'hunkjønn':tags.includes('Neuter')?'intetkjønn':'';
+  const art=tags.includes('Neuter')?(mal==='nn'?'eit':'et'):tags.includes('Fem')&&!tags.includes('Masc')?'ei':(mal==='nn'?'ein':'en');
+  let b={};
+  if(wc==='substantiv'){const si=form(inf,['Sing','Ind']);b={entall_ubestemt:si?art+' '+si:'',entall_bestemt:form(inf,['Sing','Def']),flertall_ubestemt:form(inf,['Plur','Ind']),flertall_bestemt:form(inf,['Plur','Def'])}}
+  else if(wc==='verb'){const g2=t=>{const f=inf.find(x=>x.word_form&&x.tags.length===t.length&&t.every(y=>x.tags.includes(y)));return f?f.word_form:''};
+    const i=g2(['Inf']),pp=g2(['<PerfPart>']),im=g2(['Imp']);b={infinitiv:i?'å '+i:'',presens:g2(['Pres']),preteritum:g2(['Past']),presens_perfektum:pp?'har '+pp:'',imperativ:im?im+'!':''}}
+  else if(wc==='adjektiv'){const g2=t=>{const f=inf.find(x=>x.word_form&&x.tags.length===t.length&&t.every(y=>x.tags.includes(y)));return f?f.word_form:''};
+    b={hankjonn_hunkjonn:g2(['Pos','Masc/Fem','Ind','Sing']),intetkjonn:g2(['Pos','Neuter','Ind','Sing']),bestemt_form:g2(['Pos','Def','Sing']),flertall:g2(['Pos','Plur']),komparativ:g2(['Cmp']),superlativ:g2(['Sup','Ind'])}}
+  else b={grunnform:lem.lemma};
+  const o={expl:[],ex:[]}; walkDefs(a.body&&a.body.definitions,o);
+  const stem=lem.lemma.toLowerCase().slice(0,Math.max(4,lem.lemma.length-4));
+  const weak=e=>/^det (å|at)\b/i.test(e.t)||(/^(det|handlingen|å)\b/i.test(e.t)&&e.t.toLowerCase().includes(stem));
+  const goodExpl=o.expl.filter(e=>!e.refs&&!weak(e));
+  const first=goodExpl[0];
+  const sameSense=first?goodExpl.filter(e=>e.sense===first.sense):[];
+  let main=sameSense.sort((x,y)=>x.t.split(' ').length-y.t.split(' ').length)[0]||o.expl.find(e=>!e.refs);
+  if(main&&main.t.split(' ').length>8&&main.t.includes(',')&&main.t.split(',')[0].split(' ').length>=5)main={...main,t:main.t.split(',')[0]};
+  const syn=o.expl.find(e=>e.refs&&(!main||e.sense===main.sense));
+  const aa=t=>wc==='verb'&&t&&!/^å\s/i.test(t)?'å '+t:t;
+  let synT=syn&&syn.t?(wc==='verb'?syn.t.split(/,\s*/).map(aa).join(', '):syn.t):'';
+  // Ordbokas forklaringer er ofte for vanskelige for A2: vis bare korte forklaringer, ellers bare synonym
+  let base=main?aa(main.t):''; if(base.split(' ').length>6)base='';
+  const syn1=synT?synT.split(/,\s*/)[0]:'';
+  let forkl=syn1?'samme som: '+syn1:base;
+  const finite=new Set([...['er','har','kan','skal','vil','må','blir','går','får','gjør','sier','ser','tar','kommer','liker','bor','spiser','drikker','jobber','leser','bruker','trenger','lager','kjører'],
+    ...inf.filter(x=>x.word_form&&x.tags.includes('Pres')&&!x.tags.includes('Pass')).map(x=>x.word_form)]);
+  const PAST=new Set(['var','hadde','kunne','skulle','ville','måtte','ble','gikk','fikk','gjorde','sa','så','tok','kom',...inf.filter(x=>x.word_form&&x.tags.includes('Past')).map(x=>x.word_form)]);
+  const SUBJ=/^(jeg|eg|du|han|hun|ho|vi|me|dere|de|dei|det|den|man|ein|en|alle|mange|barna|folk|mamma|pappa|læreren|eleven|elevene)\b/i;
+  const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x))};
+  let ex=o.ex.find(okEx)||'';
+  if(!ex){
+    if(wc==='substantiv'&&b.entall_ubestemt)ex=(mal==='nn'?'Dette er ':'Dette er ')+b.entall_ubestemt;
+    else if(wc==='verb'&&b.infinitiv)ex=(mal==='nn'?'Eg likar ':'Jeg liker ')+b.infinitiv;
+    else if(wc==='adjektiv'&&b.intetkjonn)ex=(mal==='nn'?'Det er ':'Det er ')+b.intetkjonn;
+  }
+  if(ex){ex=ex.charAt(0).toUpperCase()+ex.slice(1);if(!/[.!?…]$/.test(ex))ex+='.'}
+  const pis=(lem.paradigm_info||[]).filter(p=>!p.to);
+  const sig=new Map();let dup=false;
+  pis.forEach(p=>(p.inflection||[]).forEach(x=>{if(!x.word_form||!x.tags.length)return;const k=x.tags.join('|');if(sig.has(k)&&sig.get(k)!==x.word_form)dup=true;else sig.set(k,x.word_form)}));
+  return {valgfrie_former:dup,ord:lem.lemma,ordklasse:wc,kjonn:wc==='substantiv'?g:'',forklaring:forkl,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',_id:a.article_id};
+}
+const clean=w=>invis(w).toLowerCase().replace(/^(en|ei|et|ein|eit|å)\s+/,'').replace(/[.!?,]+$/,'').trim();
+async function apiSearch(word,alts){
+  alts=alts||[];
+  $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
+  const dict=mal, tl=mal==='nn'?'nn':'no', ml=gcode(lang);
+  try{
+    // 1. Hvilket språk? Oversett til norsk.
+    let cands=[], fromNorsk=false;
+    let t=src==='no'?null:await gtrans(word,ml,tl).catch(()=>null);
+    // Hvis Google ikke oversatte (ordet er kanskje på et annet språk, f.eks. engelsk): la Google finne språket selv
+    if(src!=='no'&&(!t||!t.main||t.main.toLowerCase()===word.toLowerCase())){const ta=await gtrans(word,'auto',tl).catch(()=>null);if(ta&&ta.main)t=ta}
+    if(src==='no'){fromNorsk=true;cands=[clean(word),...alts.map(clean)]}
+    else if(t&&/^(no|nb|nn)$/.test(t.src)){fromNorsk=true;cands=[clean(word)]}
+    else if(t){cands=[clean(t.main),...t.alts.map(clean)]}
+    else cands=[clean(word)];
+    // Flere ord i svaret fra Google: prøv også hvert ord
+    cands=cands.flatMap(c=>c.includes(' ')?[c,...c.split(' ').filter(w=>w.length>2)]:[c]);
+    cands=[...new Set(cands.filter(Boolean))].slice(0,6);
+    // 2. Slå opp i Ordbøkene
+    const ids=[];
+    for(const c of cands){ if(ids.length>=3)break; try{(await ordbok(dict,c)).forEach(id=>{if(ids.length<3&&!ids.includes(id))ids.push(id)})}catch(e){} }
+    // Prøv automatisk språkgjenkjenning hvis ingenting ble funnet
+    if(!ids.length){
+      const ta=await gtrans(word,'auto',tl).catch(()=>null);
+      if(ta&&(src!=='no'||!/^(no|nb|nn)$/.test(ta.src))){if(src==='no')fromNorsk=false; for(const c of [ta.main,...ta.alts].map(clean).flatMap(c=>c.includes(' ')?[c,...c.split(' ').filter(w=>w.length>2)]:[c]).filter(Boolean)){ try{(await ordbok(dict,c)).forEach(id=>{if(ids.length<3&&!ids.includes(id))ids.push(id)})}catch(e){} if(ids.length)break } }
+    }
+    // Morsmål: prøv de andre forslagene fra mikrofonen
+    if(!ids.length && src!=='no'){
+      for(const a of alts.slice(0,3)){ const ta=await gtrans(a,ml,tl).catch(()=>null); if(!ta)continue;
+        for(const c of [ta.main,...ta.alts].map(clean).filter(Boolean)){ try{(await ordbok(dict,c)).forEach(id=>{if(ids.length<3&&!ids.includes(id))ids.push(id)})}catch(e){} if(ids.length)break }
+        if(ids.length)break }
+    }
+    // Lignende stavemåte i ordboka (f.eks. «bunsvil» -> «bunnsvill»)
+    let usedSug='', sugList=[];
+    if(t&&t.fix&&t.fix.toLowerCase()!==word.toLowerCase())sugList.push(t.fix);
+    // Lignende ord i ordboka som forslag (når eleven skriver på norsk)
+    if(src==='no'||fromNorsk){ try{
+      const sr0=await fetch('https://ord.uib.no/api/suggest?q='+encodeURIComponent(clean(word))+'&dict='+dict+'&n=6&include=efis'); const sj0=await sr0.json();
+      const exact=((sj0.a&&sj0.a.exact)||[]).map(x=>Array.isArray(x)?x[0]:x);
+      if(!exact.map(x=>String(x).toLowerCase()).includes(clean(word)))
+        ((sj0.a&&sj0.a.similar)||[]).map(x=>Array.isArray(x)?x[0]:x).forEach(x=>{if(x&&!sugList.includes(x))sugList.push(x)});
+    }catch(e){} }
+    if(!ids.length){
+      for(const c of cands.slice(0,2)){ try{
+        const sr=await fetch('https://ord.uib.no/api/suggest?q='+encodeURIComponent(c)+'&dict='+dict+'&n=3&include=efis'); const sj=await sr.json();
+        const list=[...((sj.a&&sj.a.exact)||[]),...((sj.a&&sj.a.inflect)||[]),...((sj.a&&sj.a.similar)||[])].map(x=>Array.isArray(x)?x[0]:x).filter(Boolean);
+        for(const sgg of list.slice(0,2)){ const got=await ordbok(dict,sgg).catch(()=>[]); if(got.length){got.slice(0,3).forEach(id=>ids.push(id));usedSug=sgg;break} }
+      }catch(e){} if(ids.length)break }
+    }
+    if(!ids.length && !fromNorsk){ try{(await ordbok(dict,clean(word))).slice(0,3).forEach(id=>ids.push(id));if(ids.length)fromNorsk=true}catch(e){} }
+    if(!ids.length){notFound(word,sugList);return}
+    const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
+    const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean);
+    if(!treff.length)throw new Error('none');
+    // 3. Oversett tilbake til morsmålet
+    await Promise.all(treff.map(async(x,i)=>{
+      if(i===0&&!fromNorsk)x.oversettelse=word;
+      else{
+        const pre=x.ordklasse==='verb'?'å ':x.ordklasse==='substantiv'?((x.boying.entall_ubestemt||'').split(' ')[0]+' '):'';
+        const ctx=(x.forklaring||'').replace(/\s*\(synonym.*$/,'').slice(0,90);
+        const q=(pre+x.ord).trim()+(ctx?' ('+ctx+')':'');
+        const r2=await gtrans(q,tl,ml).catch(()=>null);
+        let o=r2?r2.main:''; o=o.replace(/\s*[(（].*$/s,'').trim();
+        if(!o){const r4=await gtrans(x.ord,tl,ml).catch(()=>null);o=r4?r4.main:''}
+        x.oversettelse=o;
+      }
+      if(x.eksempel){
+        let out='';
+        const r3=await gtrans(x.eksempel,tl,ml).catch(()=>null); out=r3?r3.main:'';
+        if(out&&x.oversettelse&&!out.includes(x.oversettelse))out+=' ('+x.ord+' = '+x.oversettelse+')';
+        x.eksempel_oversatt=out;
+      }
+    }));
+    result={kilde:word,treff,kildeOrdbok:true,sug:usedSug,forslag:sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase()).slice(0,4)};pick=0;render();
+  }catch(e){showOffline(word,true)}
+}
+function sugChips(list){return list.length?`<div class="sugg"><span>Mente du kanskje:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
+function notFound(word,list){
+  list=(list||[]).filter(Boolean).slice(0,4);
+  $('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>${list.length?'Kanskje du skrev ordet litt feil? Trykk på ordet du mente:':'Sjekk skrivemåten, eller prøv et annet ord.'}${sugChips(list)}</div>`;
+}
+function showOffline(word){
+  const w=encodeURIComponent(word);
+  $('main').innerHTML=`<div class="err"><b>${arguments[1]?'Fikk ikke kontakt med ordbøkene. Er maskinen koblet til internett?':'Oversettelsen virker ikke her.'}</b>
+  <p style="margin:8px 0 0">Du kan slå opp ordet her:</p>
+  <p style="margin:6px 0 0">1. Oversett: <a href="https://translate.google.com/?sl=auto&tl=no&text=${w}" target="_blank" rel="noopener">Google Oversetter</a></p>
+  <p style="margin:4px 0 0">2. Se formene: <a href="https://ordbokene.no/nob/${mal}/" target="_blank" rel="noopener">Ordbøkene.no</a> (skriv det norske ordet der)</p></div>`;
+}
+const SMALL=/^(en|ei|et|ein|eit|å|har|den\/det)\s+/i;
+function cell(v,label){
+  v=String(v??'').trim(); if(!v)return `<td data-l="${esc(label)}">–</td>`;
+  let pre='',post='',core=v; const m=core.match(SMALL); if(m){pre=m[1];core=core.slice(m[0].length)}
+  if(core.endsWith('!')){post='!';core=core.slice(0,-1)}
+  return `<td data-l="${esc(label)}" data-say="${esc(v.replace(/!$/,''))}" tabindex="0"><span>${pre?`<i>${esc(pre)}</i> `:''}${esc(core)}${post?`<i>!</i>`:''}</span></td>`;
+}
+function boyTable(t){
+  const b=t.boying||{}, k=(t.ordklasse||'').toLowerCase();
+  if(k.startsWith('substantiv')) return `<table class="bt"><thead><tr><th colspan="2">entall</th><th colspan="2">flertall</th></tr>
+   <tr><th class="sub">ubestemt form</th><th class="sub">bestemt form</th><th class="sub">ubestemt form</th><th class="sub">bestemt form</th></tr></thead>
+   <tbody><tr>${cell(b.entall_ubestemt,'entall ubestemt')}${cell(b.entall_bestemt,'entall bestemt')}${cell(b.flertall_ubestemt,'flertall ubestemt')}${cell(b.flertall_bestemt,'flertall bestemt')}</tr></tbody></table>`;
+  if(k.startsWith('verb')) return `<table class="bt"><thead><tr><th>infinitiv</th><th>presens</th><th>preteritum</th><th>presens perfektum</th><th>imperativ</th></tr></thead>
+   <tbody><tr>${cell(b.infinitiv,'infinitiv')}${cell(b.presens,'presens')}${cell(b.preteritum,'preteritum')}${cell(b.presens_perfektum,'presens perfektum')}${cell(b.imperativ,'imperativ')}</tr></tbody></table>`;
+  if(k.startsWith('adjektiv')) return `<table class="bt"><thead><tr><th colspan="3">entall</th><th>flertall</th></tr>
+   <tr><th class="sub">hankjønn / hunkjønn</th><th class="sub">intetkjønn</th><th class="sub">bestemt form</th><th class="sub">&nbsp;</th></tr></thead>
+   <tbody><tr>${cell(b.hankjonn_hunkjonn,'hankjønn / hunkjønn')}${cell(b.intetkjonn,'intetkjønn')}${cell(b.bestemt_form,'bestemt form')}${cell(b.flertall,'flertall')}</tr></tbody></table>
+   ${(b.komparativ||b.superlativ)?`<table class="bt"><thead><tr><th>komparativ</th><th>superlativ</th></tr></thead><tbody><tr>${cell(b.komparativ,'komparativ')}${cell(b.superlativ,'superlativ')}</tr></tbody></table>`:''}`;
+  const keys=Object.keys(b); if(!keys.length) return `<table class="bt"><tbody><tr>${cell(t.ord,'grunnform')}</tr></tbody></table>`;
+  return `<table class="bt"><thead><tr>${keys.map(x=>`<th>${esc(x.replace(/_/g,' '))}</th>`).join('')}</tr></thead><tbody><tr>${keys.map(x=>cell(b[x],x.replace(/_/g,' '))).join('')}</tr></tbody></table>`;
+}
+function render(){
+  const t=result.treff[pick];
+  const N=result.treff.length;
+  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord – velg det du mener</h2><p>«${esc(result.kilde)}» kan bety flere ting på norsk. Trykk for å se de andre.</p><div class="tabs">${result.treff.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${i+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(x.oversettelse)+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
+  const cnt=N>1?`<span class="count">Ord ${pick+1} av ${N}</span>`:'';
+  const forms=boyTable(t);
+  const saved=mine.some(m=>m.ord===t.ord&&m.mal===mal);
+  const fs=(result.forslag||[]).filter(Boolean);
+  const sugNote=(result.sug||fs.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs)}</div>`:'';
+  $('main').innerHTML=`${sugNote}${tabs}<article class="res">${cnt}
+    <div class="head">
+      <div class="tr"><span class="word">${esc(t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(t.oversettelse||t.betydning||result.kilde)}</span></div>
+      <button class="spk" id="spk" aria-label="Hør ordet" title="Hør ordet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    </div>
+    ${t.forklaring?`<p class="def">${esc(/^verb/i.test(t.ordklasse||'')&&!/^(å|samme som)\s/i.test(t.forklaring)?'å '+t.forklaring.charAt(0).toLowerCase()+t.forklaring.slice(1):t.forklaring)}</p>`:''}
+    <div class="meta"><span class="chip">${esc(t.ordklasse)}</span>${t.kjonn?`<span class="chip alt">${esc(t.kjonn)}</span>`:''}<span class="chip alt">${malNavn()}</span></div>
+    ${t.eksempel?`<div class="ex"><p><b>${esc(t.eksempel)}</b></p><p class="t" dir="auto">${esc(t.eksempel_oversatt||'')}</p></div>`:''}
+    <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Dette ordet har <b>flere riktige former</b>. Her ser du den vanligste. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle formene på ordbøkene.no</a></p>`:''}</div>
+    <div class="foot">
+      <button class="save" id="save">${saved?'✓ Lagret':'+ Lagre i ordene mine'}</button>
+      <span>${result.kildeOrdbok?'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra Google Oversetter.':'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
+    </div>
+  </article>`;
+}
+$('main').addEventListener('keydown',e=>{const f=e.target.closest('td[data-say]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();say(f.dataset.say)}});
+$('main').addEventListener('click',e=>{
+  const sg=e.target.closest('[data-sug]'); if(sg){search(sg.dataset.sug);return}
+  const tab=e.target.closest('.tabs button'); if(tab){pick=+tab.dataset.i;render();return}
+  if(e.target.closest('#spk')){say(result.treff[pick].ord);return}
+  const f=e.target.closest('td[data-say]'); if(f){say(f.dataset.say);return}
+  if(e.target.closest('#save')){
+    const t=result.treff[pick];
+    if(!mine.some(m=>m.ord===t.ord&&m.mal===mal)){mine.unshift({ord:t.ord,kilde:result.kilde,mal,lang,src});mine=mine.slice(0,60);store.set('ob-mine',mine);drawMine()}
+    render();
+  }
+});
+
+/* ---------- Speech out: Norwegian voice ---------- */
+let noVoice=null;
+function findVoice(){
+  try{
+    const v=speechSynthesis.getVoices();
+    const want=mal==='nn'?['nn','nb','no']:['nb','no','nn'];
+    for(const w of want){
+      const list=v.filter(x=>(x.lang||'').toLowerCase().replace('_','-').startsWith(w));
+      if(list.length){return list.find(x=>/natural|online|neural/i.test(x.name))||list[0]}
+    }
+  }catch(e){}
+  return null;
+}
+try{noVoice=findVoice();speechSynthesis.onvoiceschanged=()=>{noVoice=findVoice()}}catch(e){}
+function say(text){
+  noVoice=findVoice()||noVoice;
+  if(noVoice){
+    try{const u=new SpeechSynthesisUtterance(text);u.voice=noVoice;u.lang=noVoice.lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);return}catch(e){}
+  }
+  if(tts){
+    tts.speak(text,{language:'no',rate:.85}).catch(()=>tts.speak(text,{language:'nb',rate:.85}).catch(()=>{}));
+    noVoiceMsg();
+    return;
+  }
+  noVoiceMsg();
+}
+function noVoiceMsg(){
+  $('hint').textContent='';
+  const box=document.getElementById('voicemsg');
+  const html='Uttalen kan bli feil fordi denne maskinen ikke har en norsk stemme. Tips: Åpne appen i <b>Microsoft Edge</b>, som har norske stemmer, eller legg til norsk tale i Windows: Innstillinger → Tid og språk → Tale.';
+  if(box){box.innerHTML=html;return}
+  const p=document.createElement('p');p.id='voicemsg';p.className='tip';p.style.marginTop='8px';p.innerHTML=html;
+  const boy=document.querySelector('.boy'); if(boy)boy.appendChild(p);
+}
+
+/* ---------- My words ---------- */
+function drawMine(){
+  $('mine').hidden=!mine.length;
+  $('mylist').innerHTML=mine.map((m,i)=>`<li><button data-i="${i}">${esc(m.ord)}<span>${esc(m.kilde)}</span></button></li>`).join('');
+}
+$('mylist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=mine[+b.dataset.i];if(m.mal!==mal)setMal(m.mal);setSrc(m.src||'mt');search(m.kilde)});
+$('clear').addEventListener('click',()=>{mine=[];store.set('ob-mine',mine);drawMine()});
+drawMine();
+}
+</script>
+</body>
+</html>
