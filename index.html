@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Språkstøtte – ressurser</title>
+<style>
+:root{--bg:#f6f4ef;--kort:#fff;--tekst:#1f2933;--dempet:#5b6770;--aksent:#1d6f5f;--aksent-lys:#e3f1ed;--kant:#e2ddd3}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tekst);font-size:18px;line-height:1.5}
+header{background:var(--aksent);color:#fff;padding:48px 0 56px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+h1{margin:0 0 8px;font-size:2.2rem}
+header p{margin:0;opacity:.92;max-width:600px}
+.sok{margin:-28px auto 0;max-width:960px;padding:0 20px}
+.sok input{width:100%;padding:16px 18px;font-size:1.1rem;border:2px solid var(--kant);border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.sok input:focus{outline:none;border-color:var(--aksent)}
+.filtre{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.filtre button{font:inherit;font-size:.95rem;padding:8px 16px;border-radius:999px;border:2px solid var(--kant);background:#fff;color:var(--tekst);cursor:pointer}
+.filtre button[aria-pressed="true"]{background:var(--aksent);border-color:var(--aksent);color:#fff}
+h2{font-size:1.3rem;margin:32px 0 12px}
+.rutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.kort{display:block;background:var(--kort);border:2px solid var(--kant);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.kort:hover,.kort:focus{border-color:var(--aksent);transform:translateY(-2px);outline:none}
+.kort strong{display:block;font-size:1.1rem;margin-bottom:4px}
+.kort span{color:var(--dempet);font-size:.9rem}
+.tom{background:var(--aksent-lys);border-radius:14px;padding:24px;margin-top:24px}
+footer{color:var(--dempet);font-size:.9rem;text-align:center;padding:48px 20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Språkstøtte</h1>
+<p>Ressurser for deg som trenger litt ekstra hjelp med språket. Velg et tema, eller søk etter det du leter etter.</p>
+</div></header>
+<div class="sok"><input id="sok" type="search" placeholder="Søk i ressursene …" aria-label="Søk i ressursene"></div>
+<main class="wrap">
+<div class="filtre" id="filtre" role="group" aria-label="Velg tema"></div>
+<div id="innhold"><p>Laster ressurser …</p></div>
+</main>
+<footer>Språkstøtte – samleside for læringsressurser</footer>
+<script>
+const EIER = "marfos-cyber", REPO = "sprakstotte", MAPPE = "ressurser/";
+let alle = [], valgt = "Alle";
+
+function pen(s) {
+  s = s.replace(/\.html?$/i, "").replace(/[-_]+/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function rens(s) {
+  return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+
+async function hent() {
+  try {
+    const r = await fetch("https://api.github.com/repos/" + EIER + "/" + REPO + "/git/trees/main?recursive=1");
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    alle = d.tree
+      .filter(f => f.type === "blob" && f.path.startsWith(MAPPE) && /\.html?$/i.test(f.path))
+      .map(f => {
+        const deler = f.path.slice(MAPPE.length).split("/");
+        return { sti: f.path, navn: pen(deler[deler.length - 1]), tema: deler.length > 1 ? pen(deler[0]) : "Annet" };
+      });
+    tegnFiltre();
+    vis();
+  } catch (e) {
+    document.getElementById("innhold").innerHTML = '<div class="tom">Klarte ikke å hente ressursene akkurat nå. Prøv å laste siden på nytt om litt.</div>';
+  }
+}
+
+function tegnFiltre() {
+  const f = document.getElementById("filtre");
+  f.innerHTML = "";
+  if (alle.length === 0) return;
+  const temaer = ["Alle"].concat([...new Set(alle.map(a => a.tema))].sort((a, b) => a.localeCompare(b, "no")));
+  temaer.forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.setAttribute("aria-pressed", t === valgt);
+    b.onclick = () => { valgt = t; tegnFiltre(); vis(); };
+    f.appendChild(b);
+  });
+}
+
+function vis() {
+  const q = document.getElementById("sok").value.trim().toLowerCase();
+  const el = document.getElementById("innhold");
+  if (alle.length === 0) {
+    el.innerHTML = '<div class="tom"><strong>Ingen ressurser ennå.</strong><br>Last opp HTML-filer i mappen <code>ressurser/</code>, gjerne i én undermappe per tema, for eksempel <code>ressurser/ordforrad/</code>.</div>';
+    return;
+  }
+  const treff = alle.filter(a => (valgt === "Alle" || a.tema === valgt) &&
+    (!q || a.navn.toLowerCase().includes(q) || a.tema.toLowerCase().includes(q)));
+  if (treff.length === 0) {
+    el.innerHTML = '<div class="tom">Fant ingen ressurser som passer. Prøv et annet ord.</div>';
+    return;
+  }
+  const grupper = {};
+  treff.forEach(a => { (grupper[a.tema] = grupper[a.tema] || []).push(a); });
+  el.innerHTML = Object.keys(grupper).sort((a, b) => a.localeCompare(b, "no")).map(t =>
+    "<h2>" + rens(t) + '</h2><div class="rutenett">' +
+    grupper[t].sort((a, b) => a.navn.localeCompare(b.navn, "no")).map(a =>
+      '<a class="kort" href="' + encodeURI(a.sti) + '"><strong>' + rens(a.navn) + "</strong><span>" + rens(t) + "</span></a>"
+    ).join("") + "</div>"
+  ).join("");
+}
+
+document.getElementById("sok").addEventListener("input", vis);
+hent();
+</script>
+</body>
+</html>
