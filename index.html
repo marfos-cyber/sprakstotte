@@ -3,107 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Språkstøtte – ressurser</title>
+<title>Språkstøtte – oppslagstavle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--kort:#fff;--tekst:#1f2933;--dempet:#5b6770;--aksent:#1d6f5f;--aksent-lys:#e3f1ed;--kant:#e2ddd3}
+:root{
+  --tre:#6b4426;--tre-mork:#4a2e19;
+  --kork:#c89b6d;--kork-mork:#b5865a;
+  --blekk:#1f2430;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tekst);font-size:18px;line-height:1.5}
-header{background:var(--aksent);color:#fff;padding:48px 0 56px}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-h1{margin:0 0 8px;font-size:2.2rem}
-header p{margin:0;opacity:.92;max-width:600px}
-.sok{margin:-28px auto 0;max-width:960px;padding:0 20px}
-.sok input{width:100%;padding:16px 18px;font-size:1.1rem;border:2px solid var(--kant);border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
-.sok input:focus{outline:none;border-color:var(--aksent)}
-.filtre{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
-.filtre button{font:inherit;font-size:.95rem;padding:8px 16px;border-radius:999px;border:2px solid var(--kant);background:#fff;color:var(--tekst);cursor:pointer}
-.filtre button[aria-pressed="true"]{background:var(--aksent);border-color:var(--aksent);color:#fff}
-h2{font-size:1.3rem;margin:32px 0 12px}
-.rutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.kort{display:block;background:var(--kort);border:2px solid var(--kant);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.kort:hover,.kort:focus{border-color:var(--aksent);transform:translateY(-2px);outline:none}
-.kort strong{display:block;font-size:1.1rem;margin-bottom:4px}
-.kort span{color:var(--dempet);font-size:.9rem}
-.tom{background:var(--aksent-lys);border-radius:14px;padding:24px;margin-top:24px}
-footer{color:var(--dempet);font-size:.9rem;text-align:center;padding:48px 20px}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--blekk);
+  background:#3b2414;padding:18px;
+}
+.tavle{
+  max-width:1180px;margin:0 auto;min-height:calc(100vh - 36px);
+  border:18px solid var(--tre);border-radius:10px;
+  box-shadow:inset 0 0 0 3px var(--tre-mork),inset 0 6px 18px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.45);
+  background-color:var(--kork);
+  background-image:
+    radial-gradient(circle at 20% 30%,rgba(0,0,0,.10) 0 1.5px,transparent 2px),
+    radial-gradient(circle at 70% 60%,rgba(0,0,0,.08) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 40% 80%,rgba(255,255,255,.12) 0 1px,transparent 2px),
+    radial-gradient(circle at 85% 15%,rgba(0,0,0,.07) 0 2px,transparent 3px);
+  background-size:23px 19px,31px 27px,17px 21px,43px 37px;
+  padding:28px 28px 48px;
+}
+/* Overskrift som et ark festet med tape */
+.tittel{
+  position:relative;background:#fffdf6;max-width:640px;margin:6px auto 26px;padding:22px 26px 20px;text-align:center;
+  box-shadow:0 6px 14px rgba(0,0,0,.25);transform:rotate(-1deg);
+}
+.tittel::before,.tittel::after{
+  content:"";position:absolute;top:-12px;width:90px;height:26px;background:rgba(255,255,255,.55);
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.tittel::before{left:24px;transform:rotate(-6deg)}
+.tittel::after{right:24px;transform:rotate(5deg)}
+.tittel h1{margin:0;font-family:"Patrick Hand",cursive;font-size:clamp(40px,6vw,58px);line-height:1;color:#1d6f5f;font-weight:400}
+.tittel p{margin:8px 0 0;font-size:17px}
+
+/* Søk og temaer */
+.verktoy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 auto 30px;max-width:900px}
+.sok{flex:1 1 280px;max-width:420px;position:relative}
+.sok input{
+  width:100%;font:inherit;font-size:18px;padding:12px 16px 12px 44px;border:0;border-radius:6px;background:#fffdf6;
+  box-shadow:0 3px 8px rgba(0,0,0,.25);
+}
+.sok svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:#7a6a58}
+.sok input:focus{outline:3px solid #1d6f5f;outline-offset:2px}
+.temaer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.temaer button{
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer;border:0;padding:8px 14px;border-radius:4px;
+  background:#fffdf6;color:var(--blekk);box-shadow:0 2px 5px rgba(0,0,0,.25);transform:rotate(-1.5deg);
+}
+.temaer button:nth-child(even){transform:rotate(1.5deg)}
+.temaer button[aria-pressed="true"]{background:#1d6f5f;color:#fff}
+.temaer button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Lappene */
+.lapper{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 28px;
+}
+.lapp{position:relative}
+.lapp a{
+  --rot:-2deg;
+  position:relative;display:flex;flex-direction:column;min-height:210px;padding:34px 20px 18px;
+  text-decoration:none;color:var(--blekk);background:var(--farge,#fff59d);
+  box-shadow:0 8px 14px rgba(0,0,0,.28),inset 0 -30px 40px -30px rgba(0,0,0,.08);
+  transform:rotate(var(--rot));transition:transform .18s ease,box-shadow .18s ease;
+}
+.lapp:nth-child(3n+2) a{--rot:1.8deg}
+.lapp:nth-child(3n+3) a{--rot:-.8deg}
+.lapp:nth-child(4n+4) a{--rot:2.6deg}
+.lapp a:hover,.lapp a:focus-visible{
+  transform:rotate(0) scale(1.04) translateY(-4px);box-shadow:0 16px 24px rgba(0,0,0,.32);outline:none;z-index:2;
+}
+.lapp a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+/* Nåla */
+.lapp a::before{
+  content:"";position:absolute;top:10px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff8 0 3px,var(--nal,#d33) 4px);
+  box-shadow:0 3px 4px rgba(0,0,0,.35);
+}
+.ikon{font-size:34px;line-height:1;margin-bottom:8px}
+.lapp h2{margin:0 0 6px;font-family:"Patrick Hand",cursive;font-weight:400;font-size:30px;line-height:1.05}
+.lapp p{margin:0;font-size:16px;flex:1}
+.lapp .tema{margin-top:12px;font-size:14px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.lapp .apne{margin-top:6px;font-weight:700;font-size:15px}
+
+.melding{
+  max-width:520px;margin:20px auto;background:#fffdf6;padding:22px 24px;box-shadow:0 6px 14px rgba(0,0,0,.25);
+  transform:rotate(-.8deg);text-align:center
+}
+.melding code{background:#f1ead8;padding:1px 5px;border-radius:3px}
+@media (max-width:600px){
+  body{padding:8px}
+  .tavle{border-width:10px;padding:18px 14px 34px}
+  .lapper{grid-template-columns:1fr 1fr;gap:22px 14px}
+  .lapp a{min-height:170px;padding:30px 12px 14px}
+  .lapp h2{font-size:24px}
+  .lapp p{font-size:14px}
+}
+@media (max-width:380px){.lapper{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.lapp a{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>Språkstøtte</h1>
-<p>Ressurser for deg som trenger litt ekstra hjelp med språket. Velg et tema, eller søk etter det du leter etter.</p>
-</div></header>
-<div class="sok"><input id="sok" type="search" placeholder="Søk i ressursene …" aria-label="Søk i ressursene"></div>
-<main class="wrap">
-<div class="filtre" id="filtre" role="group" aria-label="Velg tema"></div>
-<div id="innhold"><p>Laster ressurser …</p></div>
-</main>
-<footer>Språkstøtte – samleside for læringsressurser</footer>
+<div class="tavle">
+  <header class="tittel">
+    <h1>Språkstøtte</h1>
+    <p>Trykk på en lapp for å åpne ressursen.</p>
+  </header>
+
+  <div class="verktoy">
+    <label class="sok">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="sok" type="search" placeholder="Søk på tavla …" aria-label="Søk i ressursene">
+    </label>
+    <div class="temaer" id="temaer" role="group" aria-label="Velg tema"></div>
+  </div>
+
+  <main id="innhold" aria-live="polite"><div class="melding">Henter lappene …</div></main>
+</div>
+
 <script>
 const EIER = "marfos-cyber", REPO = "sprakstotte", MAPPE = "ressurser/";
+const FARGER = ["#fff59d", "#ffcc80", "#a5d6a7", "#90caf9", "#f8bbd0", "#ce93d8", "#b2ebf2"];
+const NALER = ["#d32f2f", "#1565c0", "#2e7d32", "#f9a825", "#6a1b9a"];
+const IKONER = [
+  [/ordbok|ord|glose/i, "📖"], [/les/i, "📚"], [/skriv/i, "✏️"], [/gram/i, "🧩"],
+  [/uttal|lyd|snakk|munt/i, "🗣️"], [/matte|tall/i, "🔢"], [/spill|quiz|lek/i, "🎲"], [/fag/i, "🛠️"]
+];
 let alle = [], valgt = "Alle";
 
-function pen(s) {
-  s = s.replace(/\.html?$/i, "").replace(/[-_]+/g, " ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-function rens(s) {
-  return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pen = s => { s = s.replace(/\.html?$/i, "").replace(/[-_]+/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
+const rens = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ikon = t => (IKONER.find(([r]) => r.test(t)) || [, "📌"])[1];
+
+async function detaljer(r) {
+  // Henter tittel og kort beskrivelse fra selve ressursen
+  try {
+    const html = await (await fetch(encodeURI(r.sti))).text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const t = doc.querySelector("title");
+    const m = doc.querySelector('meta[name="description"]') || doc.querySelector('meta[name="claude:search"]');
+    if (t && t.textContent.trim()) r.navn = t.textContent.trim();
+    if (m && m.content) {
+      let d = m.content.trim();
+      const forste = d.match(/^.*?[.!?](\s|$)/);
+      if (forste && forste[0].length > 25) d = forste[0].trim();
+      if (d.length > 140) d = d.slice(0, 137).replace(/\s+\S*$/, "") + " …";
+      r.beskrivelse = d;
+    }
+  } catch (e) {}
 }
 
 async function hent() {
   try {
-    const r = await fetch("https://api.github.com/repos/" + EIER + "/" + REPO + "/git/trees/main?recursive=1");
-    if (!r.ok) throw new Error(r.status);
-    const d = await r.json();
+    const svar = await fetch("https://api.github.com/repos/" + EIER + "/" + REPO + "/git/trees/main?recursive=1");
+    if (!svar.ok) throw new Error(svar.status);
+    const d = await svar.json();
     alle = d.tree
       .filter(f => f.type === "blob" && f.path.startsWith(MAPPE) && /\.html?$/i.test(f.path))
       .map(f => {
         const deler = f.path.slice(MAPPE.length).split("/");
-        return { sti: f.path, navn: pen(deler[deler.length - 1]), tema: deler.length > 1 ? pen(deler[0]) : "Annet" };
+        return { sti: f.path, navn: pen(deler[deler.length - 1]), tema: deler.length > 1 ? pen(deler[0]) : "Annet", beskrivelse: "" };
       });
-    tegnFiltre();
+    tegnTemaer(); vis();
+    await Promise.all(alle.map(detaljer));
     vis();
   } catch (e) {
-    document.getElementById("innhold").innerHTML = '<div class="tom">Klarte ikke å hente ressursene akkurat nå. Prøv å laste siden på nytt om litt.</div>';
+    document.getElementById("innhold").innerHTML = '<div class="melding">Klarte ikke å hente lappene akkurat nå. Prøv å laste siden på nytt om litt.</div>';
   }
 }
 
-function tegnFiltre() {
-  const f = document.getElementById("filtre");
-  f.innerHTML = "";
-  if (alle.length === 0) return;
-  const temaer = ["Alle"].concat([...new Set(alle.map(a => a.tema))].sort((a, b) => a.localeCompare(b, "no")));
-  temaer.forEach(t => {
+function tegnTemaer() {
+  const el = document.getElementById("temaer");
+  el.innerHTML = "";
+  const temaer = [...new Set(alle.map(a => a.tema))].sort((a, b) => a.localeCompare(b, "no"));
+  if (temaer.length < 2) return;
+  ["Alle", ...temaer].forEach(t => {
     const b = document.createElement("button");
-    b.textContent = t;
-    b.setAttribute("aria-pressed", t === valgt);
-    b.onclick = () => { valgt = t; tegnFiltre(); vis(); };
-    f.appendChild(b);
+    b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", t === valgt);
+    b.onclick = () => { valgt = t; tegnTemaer(); vis(); };
+    el.appendChild(b);
   });
 }
 
 function vis() {
   const q = document.getElementById("sok").value.trim().toLowerCase();
   const el = document.getElementById("innhold");
-  if (alle.length === 0) {
-    el.innerHTML = '<div class="tom"><strong>Ingen ressurser ennå.</strong><br>Last opp HTML-filer i mappen <code>ressurser/</code>, gjerne i én undermappe per tema, for eksempel <code>ressurser/ordforrad/</code>.</div>';
+  if (!alle.length) {
+    el.innerHTML = '<div class="melding"><strong>Tavla er tom ennå.</strong><br>Last opp HTML-filer i mappen <code>ressurser/</code>, gjerne én undermappe per tema.</div>';
     return;
   }
   const treff = alle.filter(a => (valgt === "Alle" || a.tema === valgt) &&
-    (!q || a.navn.toLowerCase().includes(q) || a.tema.toLowerCase().includes(q)));
-  if (treff.length === 0) {
-    el.innerHTML = '<div class="tom">Fant ingen ressurser som passer. Prøv et annet ord.</div>';
-    return;
-  }
-  const grupper = {};
-  treff.forEach(a => { (grupper[a.tema] = grupper[a.tema] || []).push(a); });
-  el.innerHTML = Object.keys(grupper).sort((a, b) => a.localeCompare(b, "no")).map(t =>
-    "<h2>" + rens(t) + '</h2><div class="rutenett">' +
-    grupper[t].sort((a, b) => a.navn.localeCompare(b.navn, "no")).map(a =>
-      '<a class="kort" href="' + encodeURI(a.sti) + '"><strong>' + rens(a.navn) + "</strong><span>" + rens(t) + "</span></a>"
-    ).join("") + "</div>"
-  ).join("");
+    (!q || (a.navn + " " + a.tema + " " + a.beskrivelse).toLowerCase().includes(q)))
+    .sort((a, b) => a.tema.localeCompare(b.tema, "no") || a.navn.localeCompare(b.navn, "no"));
+  if (!treff.length) { el.innerHTML = '<div class="melding">Fant ingen lapper som passer. Prøv et annet ord.</div>'; return; }
+  const temaListe = [...new Set(alle.map(a => a.tema))].sort((a, b) => a.localeCompare(b, "no"));
+  el.innerHTML = '<ul class="lapper">' + treff.map((a, i) => {
+    const farge = FARGER[temaListe.indexOf(a.tema) % FARGER.length];
+    const nal = NALER[i % NALER.length];
+    return '<li class="lapp"><a href="' + encodeURI(a.sti) + '" style="--farge:' + farge + ';--nal:' + nal + '">' +
+      '<span class="ikon" aria-hidden="true">' + ikon(a.tema + " " + a.navn) + '</span>' +
+      '<h2>' + rens(a.navn) + '</h2>' +
+      (a.beskrivelse ? '<p>' + rens(a.beskrivelse) + '</p>' : '<p></p>') +
+      '<span class="tema">' + rens(a.tema) + '</span>' +
+      '<span class="apne">Åpne →</span></a></li>';
+  }).join("") + '</ul>';
 }
 
 document.getElementById("sok").addEventListener("input", vis);
