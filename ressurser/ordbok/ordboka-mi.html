@@ -654,6 +654,7 @@ async function apiSearch(word,alts){
         const r2=await gtrans(q,tl,ml).catch(()=>null);
         let o=r2?r2.main:''; o=o.replace(/\s*[(（].*$/s,'').trim();
         if(!o){const r4=await gtrans(x.ord,tl,ml).catch(()=>null);o=r4?r4.main:''}
+        if(o&&word===word.toLowerCase())o=o.charAt(0).toLowerCase()+o.slice(1);
         x.oversettelse=o;
       }
       if(x.eksempel){
