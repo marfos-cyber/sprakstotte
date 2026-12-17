@@ -345,6 +345,9 @@ function micClick(which){
             .catch(()=>{$('hint').textContent='Fikk ikke tilgang til mikrofonen. Trykk på aA eller hengelåsen i adressefeltet og tillat mikrofon, og prøv igjen.'});
         }else if(e&&/not-allowed|service-not-allowed/.test(e.error)){$('hint').textContent='Fikk ikke tilgang til mikrofonen. Trykk på aA eller hengelåsen i adressefeltet og tillat mikrofon, og prøv igjen.'}
         else if(e&&e.error==='no-speech'){$('hint').textContent='Jeg hørte ikke noe. Trykk og si ordet igjen.'}
+        else if(e&&e.error==='network'){$('hint').textContent='Mikrofonen i Chrome trenger kontakt med Google, og det ser ut til å være sperret på dette nettverket. Skriv ordet i stedet, eller prøv på et annet nett (f.eks. mobilnett).'}
+        else if(e&&e.error==='audio-capture'){$('hint').textContent='Fant ingen mikrofon. Sjekk at mikrofonen er koblet til og ikke brukes av et annet program.'}
+        else if(e&&e.error==='aborted'){$('hint').textContent=''}
         else if(e&&e.error==='language-not-supported'){$('hint').textContent='Nettleseren forstår ikke dette språket. Skriv ordet i stedet.'}
         else $('hint').textContent='Mikrofonen forsto ikke ordet. Prøv igjen.'};
       rec.onend=()=>{listening=false;micLabel();if($('hint').textContent.startsWith('Jeg hører'))$('hint').textContent='';setTimeout(()=>{if($('q').value.trim())search($('q').value,srAlts)},500)};
@@ -719,7 +722,8 @@ async function apiSearch(word,alts,my){
         ((sj0.a&&sj0.a.similar)||[]).map(x=>Array.isArray(x)?x[0]:x).forEach(x=>{if(x&&!sugList.includes(x))sugList.push(x)});
     }catch(e){} }
     // Ikke gjett norske ord ut fra stavemåten til et ord på et annet språk (f.eks. «work» -> «workshop»)
-    if(!ids.length&&(src==='no'||fromNorsk||oversatt)){
+    const ekstra=ids.length?[]:a2Treff([...new Set([clean(word),...cands])]);
+    if(!ids.length&&!ekstra.length&&(src==='no'||fromNorsk||oversatt)){
       for(const c of cands.slice(0,2)){ try{
         const sr=await fetch('https://ord.uib.no/api/suggest?q='+encodeURIComponent(c)+'&dict='+dict+'&n=3&include=efis'); const sj=await sr.json();
         const list=[...((sj.a&&sj.a.exact)||[]),...((sj.a&&sj.a.inflect)||[]),...((sj.a&&sj.a.similar)||[])].map(x=>Array.isArray(x)?x[0]:x).filter(Boolean);
@@ -728,7 +732,6 @@ async function apiSearch(word,alts,my){
     }
     if(!ids.length && !fromNorsk){ try{(await ordbok(dict,clean(word))).slice(0,3).forEach(id=>ids.push(id));if(ids.length)fromNorsk=true}catch(e){} }
     if(gammel())return;
-    const ekstra=ids.length?[]:a2Treff([...new Set([clean(word),...cands])]);
     if(!ids.length&&!ekstra.length&&!oversatt){showOffline(word);return}
     if(!ids.length&&!ekstra.length){notFound(word,sugList);return}
     if(ekstra.length&&src==='no')fromNorsk=true;
@@ -792,6 +795,7 @@ async function apiSearch(word,alts,my){
         const r2=await gtrans(q,tl,ml).catch(()=>null);
         let o=r2?r2.main:''; o=o.replace(/\s*[(（].*$/s,'').trim();
         if(!o){const r4=await gtrans(x.ord,tl,ml).catch(()=>null);o=r4?r4.main:''}
+        if(o&&o.toLowerCase()===x.ord.toLowerCase()&&x.forklaring&&!/^(samme som|motsatt av|se også)/.test(x.forklaring)){const r5=await gtrans(x.forklaring,tl,ml).catch(()=>null);if(r5&&r5.main)o=r5.main.replace(/[.!]+$/,'')}
         if(o&&word===word.toLowerCase())o=o.charAt(0).toLowerCase()+o.slice(1);
         x.oversettelse=o;
       }
@@ -803,7 +807,8 @@ async function apiSearch(word,alts,my){
       }
     }));
     if(gammel())return;
-    result={kilde:word,treff:etterFrekvens(treff,x=>x.ord),kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
+    const sortert=etterFrekvens(treff,x=>x.ord);if(fromNorsk){const w0=clean(word);sortert.sort((a,b)=>(b.ord.toLowerCase()===w0)-(a.ord.toLowerCase()===w0))}
+    result={kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
   }catch(e){if(!gammel())showOffline(word,true)}
 }
 function sugChips(list){return list.length?`<div class="sugg"><span>Mente du:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
