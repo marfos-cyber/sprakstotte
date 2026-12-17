@@ -189,6 +189,50 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .mine li button span{color:var(--soft);font-weight:400;margin-left:6px}
 .mine .clr{background:transparent;color:var(--soft);font-weight:400;text-decoration:underline;min-height:40px;padding:0 6px}
 .mine[hidden]{display:none}
+/* Mobil: mindre ord og mer kompakt oppsett, så eleven slipper å scrolle */
+@media (max-width:600px){
+ body{font-size:16px;padding-bottom:168px}
+ .top .wrap{padding-block:10px}
+ .logo{font-size:19px}.logo i{width:28px;height:28px;font-size:15px}
+ .seg button{min-height:34px;padding:0 10px;font-size:14px}
+ .card{border-radius:20px;padding:12px 14px 10px}
+ .search input{font-size:24px}
+ .go{width:44px;height:44px}
+ main.wrap{padding-top:10px}
+ .empty{padding:18px 0}.empty b{font-size:19px}
+ .res{border-radius:20px;padding:16px}
+ .head{gap:10px}
+ .word{font-size:clamp(26px,7.5vw,34px)}
+ .tr{gap:8px}
+ .tr .eq,.tr .mt{font-size:clamp(20px,5.5vw,26px)}
+ .spk{width:44px;height:44px}.spk svg{width:22px;height:22px}
+ .def{font-size:17px;margin-top:8px}
+ .meta{margin-top:8px}
+ .ex{margin-top:14px;padding:10px 12px}
+ .boy{margin-top:14px}.boy h3{font-size:16px}
+ .bt td{font-size:17px;padding:8px 2px}
+ .alts{padding:12px;border-radius:16px}.alts h2{font-size:18px}.alts p{font-size:14px;margin-bottom:8px}
+ .tabs{gap:8px}.tabs button{min-height:54px;padding:8px 10px}.tabs button b{font-size:18px}.tabs button .n{width:28px;height:28px}
+ .kv{padding:14px;border-radius:18px}.kv h2{font-size:19px}.kv p{font-size:15px;margin-bottom:10px}
+ .kvb{gap:8px}.kvb button{min-height:64px;padding:10px 14px}.kvb b{font-size:20px}.kvb .kvo{font-size:16px}.kvb small{font-size:14px}
+ .kvbar{padding:8px 10px;font-size:14px;gap:8px}
+ .dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+ .pill{min-height:44px;border-radius:14px;font-size:16px}
+ .swap{width:40px;height:40px}
+ .speak{margin-top:8px}
+ .mic{width:64px;height:64px}.mic svg{width:28px;height:28px}
+ .miclabel{font-size:13px;margin-top:4px}
+ .mine h2{font-size:20px}
+ .search{flex-direction:row;align-items:center}.inrow{flex:1;align-items:center}
+ .alts p{display:none}.alts h2{margin-bottom:8px}
+ .tabs{display:flex;flex-wrap:wrap;gap:6px}
+ .tabs button{min-height:44px;padding:4px 12px 4px 6px;gap:8px;border-radius:99px;flex:0 1 auto}
+ .tabs button b{font-size:16px;display:inline}.tabs button small{display:inline;font-size:13px;margin-left:6px}
+ .tabs button .n{width:26px;height:26px;font-size:14px}
+ .kvbar>span{font-size:13px;flex:1 1 150px}
+ .kvseg{flex-wrap:nowrap}.kvseg button{min-height:38px;padding:0 10px;font-size:14px}
+ .count{margin-bottom:6px}
+}
 </style>
 <section class="mine wrap" id="mine" hidden>
   <h2>Ordene mine</h2>
