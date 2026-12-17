@@ -432,6 +432,7 @@ Gi også én eksempelsetning på ${malNavn()} og oversettelsen av den til ${lang
 - Den skal høres naturlig ut, slik en voksen nordmann faktisk sier det i hverdagen. Ikke oversett ord for ord fra andre språk.
 - Bruk faste uttrykk og ordforbindelser riktig. Eksempler: skriv «Jeg sykler til skolen.» eller «Jeg tar bussen til jobben.», ikke «Jeg tar sykkelen til skolen.» Skriv «Jeg har vondt i hodet.», ikke «Hodet mitt gjør vondt.»
 - Bruk oppslagsordet i en vanlig, konkret situasjon fra hverdagen (hjem, skole, jobb, butikk, fritid).
+- Adjektiv skal brukes som vanlig adjektiv om en ting eller person, ikke som adverb (skriv «Katten er søt.», ikke «Det dufter søtt av blomster.»).
 - Setningen MÅ være en hel setning med subjekt og verbal i PRESENS (ikke preteritum eller perfektum), f.eks. «Vi spiser middag klokka fem.» Ikke bare et uttrykk som «kjøre bil» eller «et stort hus».
 - Nivå A2, som i lettlest læremateriell for voksne innvandrere: vanlige ord, enkel ordstilling (subjekt – verbal – resten), 5–10 ord, korrekt rettskriving og tegnsetting.
 - Ingen setninger om barn, vold, sykdom i detalj eller andre sensitive temaer.
@@ -607,7 +608,9 @@ function buildTreff(a){
   const NEG=new Set(['ikke','ikkje','aldri','ingen','ingenting','inga','ingen','lenger','meir','mer']);
   const SÅRT=/(?<!\p{L})(dø|død|døde|drep\p{L}*|slå|slår|skyt\p{L}*|våpen|kniv|blod|hat\p{L}*|sint|gråt\p{L}*|gråter|syk|sjuk|vondt|vond|redd|lei seg|ensom|einsam|fyll\p{L}*|øl|vin|sprit|røyk\p{L}*|naken|krig|fengsel|politi\p{L}*|stjel\p{L}*|tyv|dum|idiot|stygg|feit|tjukk|skilsmisse|begravelse|gravferd)(?!\p{L})/u;
   const sårtOrd=SÅRT.test(lem.lemma.toLowerCase());
-  const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x)||NEG.has(x))&&(sårtOrd||!SÅRT.test(w.join(' ')))};
+  // Adjektiv: bare eksempler der ordet står som vanlig adjektiv (søt/søte), ikke bare «søtt», som ofte er adverb
+  const adjFormer=new Set([lem.lemma,b.hankjonn_hunkjonn,b.bestemt_form,b.flertall].filter(Boolean).map(x=>x.toLowerCase()));
+  const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x)||NEG.has(x))&&(sårtOrd||!SÅRT.test(w.join(' ')))&&(wc!=='adjektiv'||w.some(x=>adjFormer.has(x)))};
   let ex=o.ex.find(okEx)||'';
   if(!ex){
     // Enkle setningsmønstre når ordboka ikke har et godt eksempel. Samme ord får alltid samme mønster.
@@ -619,9 +622,9 @@ function buildTreff(a){
     }else if(wc==='verb'&&b.infinitiv){
       const i=b.infinitiv;
       ex=velg(nn?['Det er viktig '+i,'Eg prøver '+i,'Eg likar '+i,'Vi lærer '+i]:['Det er viktig '+i,'Jeg prøver '+i,'Jeg liker '+i,'Vi lærer '+i]);
-    }else if(wc==='adjektiv'&&b.intetkjonn){
-      const n=b.intetkjonn;
-      ex=velg(nn?['Det er '+n,'Det er veldig '+n,'Eg synest det er '+n,'Er det '+n+'?']:['Det er '+n,'Det er veldig '+n,'Jeg synes det er '+n,'Er det '+n+'?']);
+    }else if(wc==='adjektiv'){
+      const a=b.hankjonn_hunkjonn||lem.lemma;
+      ex=velg(nn?['Han er '+a,'Ho er veldig '+a,'Eg synest han er '+a,'Er han '+a+'?']:['Den er '+a,'Han er veldig '+a,'Jeg synes den er '+a,'Er hun '+a+'?']);
     }
   }
   if(ex){ex=ex.charAt(0).toUpperCase()+ex.slice(1);if(!/[.!?…]$/.test(ex))ex+='.'}
