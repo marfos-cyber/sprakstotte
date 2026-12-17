@@ -441,6 +441,7 @@ Gi også én eksempelsetning på ${malNavn()} og oversettelsen av den til ${lang
 - Den skal høres naturlig ut, slik en voksen nordmann faktisk sier det i hverdagen. Ikke oversett ord for ord fra andre språk.
 - Bruk faste uttrykk og ordforbindelser riktig. Eksempler: skriv «Jeg sykler til skolen.» eller «Jeg tar bussen til jobben.», ikke «Jeg tar sykkelen til skolen.» Skriv «Jeg har vondt i hodet.», ikke «Hodet mitt gjør vondt.»
 - Bruk oppslagsordet i en vanlig, konkret situasjon fra hverdagen (hjem, skole, jobb, butikk, fritid).
+- Hvis ordet er et fagord fra et yrke (bygg, teknikk, restaurant, helse, frisør, design og lignende), lag en faglig setning fra arbeidsplassen der ordet brukes riktig, f.eks. «Tømreren setter inn en losholt mellom stenderne.» Ikke skriv generelle setninger som «Jeg har et spørsmål om losholten.»
 - Adjektiv skal brukes som vanlig adjektiv om en ting eller person, ikke som adverb (skriv «Katten er søt.», ikke «Det dufter søtt av blomster.»).
 - Setningen MÅ være en hel setning med subjekt og verbal i PRESENS (ikke preteritum eller perfektum), f.eks. «Vi spiser middag klokka fem.» Ikke bare et uttrykk som «kjøre bil» eller «et stort hus».
 - Nivå A2, som i lettlest læremateriell for voksne innvandrere: vanlige ord, enkel ordstilling (subjekt – verbal – resten), 5–10 ord, korrekt rettskriving og tegnsetting.
@@ -631,11 +632,16 @@ function buildTreff(a){
     const nn=mal==='nn', h=[...lem.lemma].reduce((s,c)=>s+c.charCodeAt(0),0);
     const velg=list=>list[h%list.length];
     if(wc==='substantiv'&&b.entall_ubestemt){
-      const be=b.entall_bestemt||b.entall_ubestemt;
-      ex=velg(nn?['Vi snakkar om '+be,'Eg har eit spørsmål om '+be,'Kan du fortelje meg om '+be+'?','Eg lærer om '+be]:['Vi snakker om '+be,'Jeg har et spørsmål om '+be,'Kan du fortelle meg om '+be+'?','Jeg lærer om '+be]);
+      const be=b.entall_bestemt||b.entall_ubestemt, ub=b.entall_ubestemt;
+      const fag=rangOrd(lem.lemma)>=1e9, person=/^(en|ein|ei) person som/.test(a2Forkl(lem.lemma,wc)||forkl||'');
+      const Ub=ub.charAt(0).toUpperCase()+ub.slice(1);
+      if(fag&&person)ex=velg(nn?[Ub+' har mykje å gjere i dag','Eg vil bli '+lem.lemma,'Vi treng '+ub+' på jobben']:[Ub+' har mye å gjøre i dag','Jeg vil bli '+lem.lemma,'Vi trenger '+ub+' på jobben']);
+      else if(fag)ex=velg(nn?['På jobben bruker vi '+ub,'Lærlingen lærer om '+be,'Meisteren forklarer korleis '+be+' fungerer','I faget lærer vi om '+be]:['På jobben bruker vi '+ub,'Lærlingen lærer om '+be,'Mesteren forklarer hvordan '+be+' fungerer','I faget lærer vi om '+be]);
+      else ex=velg(nn?['Vi snakkar om '+be,'Eg har eit spørsmål om '+be,'Kan du fortelje meg om '+be+'?','Eg lærer om '+be]:['Vi snakker om '+be,'Jeg har et spørsmål om '+be,'Kan du fortelle meg om '+be+'?','Jeg lærer om '+be]);
     }else if(wc==='verb'&&b.infinitiv){
       const i=b.infinitiv;
-      ex=velg(nn?['Det er viktig '+i,'Eg prøver '+i,'Eg likar '+i,'Vi lærer '+i]:['Det er viktig '+i,'Jeg prøver '+i,'Jeg liker '+i,'Vi lærer '+i]);
+      if(rangOrd(lem.lemma)>=1e9)ex=velg(nn?['På jobben lærer vi '+i,'Lærlingen øver på '+i,'Meisteren viser oss korleis vi skal '+i.replace(/^å /,'')]:['På jobben lærer vi '+i,'Lærlingen øver på '+i,'Mesteren viser oss hvordan vi skal '+i.replace(/^å /,'')]);
+      else ex=velg(nn?['Det er viktig '+i,'Eg prøver '+i,'Eg likar '+i,'Vi lærer '+i]:['Det er viktig '+i,'Jeg prøver '+i,'Jeg liker '+i,'Vi lærer '+i]);
     }else if(wc==='adjektiv'){
       const a=b.hankjonn_hunkjonn||lem.lemma;
       ex=velg(nn?['Han er '+a,'Ho er veldig '+a,'Eg synest han er '+a,'Er han '+a+'?']:['Den er '+a,'Han er veldig '+a,'Jeg synes den er '+a,'Er hun '+a+'?']);
@@ -657,7 +663,7 @@ function a2Treff(ord){
       let b={grunnform:w}, ex='';
       if(kl==='verb'){b={infinitiv:'å '+w};
         if(/ere$/.test(w)){const st=w.slice(0,-1);b={infinitiv:'å '+w,presens:w+'r',preteritum:st+'te',presens_perfektum:'har '+st+'t',imperativ:st+'!'}}
-        ex='Vi lærer å '+w+'.'}
+        ex='På jobben lærer vi å '+w+'.'}
       ut.push({a2:true,ord:w,ordklasse:kl,kjonn:'',forklaring:f,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',valgfrie_former:false});
     }}
   return ut;
