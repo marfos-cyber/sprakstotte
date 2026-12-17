@@ -327,7 +327,7 @@ Hvis ordet ikke finnes på ${langName()}, men er et ord på et annet språk (f.e
 Ordet kan være litt feilstavet, eller feil gjenkjent av mikrofonen (f.eks. «bunsvil» = «bunnsvill»). Finn da det mest sannsynlige riktige ordet.
 Uansett hvilket språk ordet er på: "ord" skal være den norske grunnformen på ${malNavn()}, og "oversettelse" skal alltid være på ${langName()}. Hvis eleven skrev et norsk ord, er det dette ordet (i grunnform) som skal være første treff.
 
-Oppgave: Finn det vanligste norske ordet på ${malNavn()} (offisiell rettskriving fra Språkrådet, slik som i Bokmålsordboka/Nynorskordboka). Hvis ordet kan bety flere ting, gi inntil 3 treff med ulike betydninger eller ordklasser, det vanligste først.
+Oppgave: Finn det vanligste norske ordet på ${malNavn()} (offisiell rettskriving fra Språkrådet, slik som i Bokmålsordboka/Nynorskordboka). Hvis ordet kan bety flere ting, gi inntil 4 treff med ulike betydninger eller ordklasser, det vanligste først. Hvis ordet kan være både substantiv og verb, SKAL du gi minst ett treff for hver (f.eks. engelsk «work»: «et arbeid» / «en jobb» som substantiv og «å jobbe» / «å arbeide» som verb). Ta med det vanligste hverdagsordet, også når det finnes et mer formelt synonym (f.eks. både «jobbe» og «arbeide»).
 
 For hvert treff, fyll ut "boying" etter ordklassen, akkurat som Bokmålsordboka/Nynorskordboka gjør:
 - substantiv: ${mal==='bm'?'{"entall_ubestemt":"en bil","entall_bestemt":"bilen","flertall_ubestemt":"biler","flertall_bestemt":"bilene"}':'{"entall_ubestemt":"ein bil","entall_bestemt":"bilen","flertall_ubestemt":"bilar","flertall_bestemt":"bilane"}'} (med artikkel ${mal==='bm'?'en/ei/et':'ein/ei/eit'} i entall ubestemt, uten noe foran flertall). Oppgi kjønn.
@@ -356,8 +356,9 @@ Gi også én eksempelsetning på ${malNavn()} og oversettelsen av den til ${lang
 - Ingen setninger om barn, vold, sykdom i detalj eller andre sensitive temaer.
 Les gjennom setningen før du svarer: Ville en norsk lærer godkjent den som naturlig norsk? Hvis ikke, skriv en ny.
 
+Før du lager treffene: Fyll ut "ordklasser_mulig" med ALLE ordklassene ordet kan ha (f.eks. «work» -> ["substantiv","verb"], «bil» -> ["substantiv"], «spise» -> ["verb"]). Gi så minst ett treff for HVER ordklasse i listen.
 Svar KUN med JSON, uten forklaring:
-{"kilde":"${word.replace(/"/g,'')}","treff":[{"ord":"grunnform","ordklasse":"substantiv|verb|adjektiv|adverb|pronomen|preposisjon|konjunksjon|annet","kjonn":"hankjønn|hunkjønn|intetkjønn|","oversettelse":"ordet på ${langName()} (1–3 ord, skrevet med språkets eget alfabet)","forklaring":"kort og enkel forklaring på ${malNavn()} (A2), se reglene for forklaringen","boying":{},"valgfrie_former":true eller false (true hvis ordet har flere tillatte former på ${malNavn()}, f.eks. boka/boken, kastet/kasta),"eksempel":"...","eksempel_oversatt":"..."}]}
+{"kilde":"${word.replace(/"/g,'')}","ordklasser_mulig":["alle ordklassene ordet kan ha"],"treff":[{"ord":"grunnform","ordklasse":"substantiv|verb|adjektiv|adverb|pronomen|preposisjon|konjunksjon|annet","kjonn":"hankjønn|hunkjønn|intetkjønn|","oversettelse":"ordet på ${langName()} (1–3 ord, skrevet med språkets eget alfabet)","forklaring":"kort og enkel forklaring på ${malNavn()} (A2), se reglene for forklaringen","boying":{},"valgfrie_former":true eller false (true hvis ordet har flere tillatte former på ${malNavn()}, f.eks. boka/boken, kastet/kasta),"eksempel":"...","eksempel_oversatt":"..."}]}
 Legg også til feltet "forslag" på øverste nivå: Hvis ordet eleven skrev kan være feilstavet eller feil hørt, gi 2–4 riktige ord på SAMME språk som eleven skrev, som eleven kanskje mente (f.eks. «bunsvil» -> ["bunnsvill"], «skol» -> ["skole","skal"]). Ellers "forslag":[].
 Hvis du ikke finner noe ord, svar {"kilde":"...","treff":[],"forslag":[...]}.`;
 }
@@ -375,6 +376,7 @@ async function search(raw,alts){
   try{
     const r=await sample.json(prompt(word),{modelTier:'complex'});
     if(!r||!Array.isArray(r.treff)||!r.treff.length){notFound(word,(r&&r.forslag)||[]);return}
+    await sikreBeggeKI(word,r);
     if(false){$('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>Sjekk skrivemåten, eller prøv et annet ord.</div>`;return}
     result=r;result.kilde=word;result.forslag=(r.forslag||[]).filter(f=>f&&f.toLowerCase()!==word.toLowerCase()).slice(0,4);pick=0;render();
   }catch(e){
@@ -382,6 +384,27 @@ async function search(raw,alts){
     $('main').innerHTML=`<div class="err"><b>Noe gikk galt.</b><br>${e&&e.code==='rate_limited'?'Vent litt, og prøv igjen.':'Prøv igjen om litt.'}</div>`;
   }
 }
+/* ---------- Sørg for at ord som kan være både substantiv og verb gir to alternativer ---------- */
+const klasse=t=>{const k=String(t&&t.ordklasse||'').toLowerCase();return k.startsWith('substantiv')?'substantiv':k.startsWith('verb')?'verb':k};
+function mangler(treff,mulig){
+  const har=new Set(treff.map(klasse));
+  const m=(mulig||[]).map(x=>String(x).toLowerCase()).filter(x=>x==='substantiv'||x==='verb');
+  // Bare substantiv/verb er aktuelle. Mangler en av dem som modellen selv sier er mulig?
+  return ['substantiv','verb'].filter(k=>!har.has(k)&&m.includes(k));
+}
+async function sikreBeggeKI(word,r){
+  const miss=mangler(r.treff,r.ordklasser_mulig);
+  for(const k of miss){
+    try{
+      const q=prompt(word)+`\n\nEKSTRA: Du har allerede gitt treff for andre ordklasser. Gi nå KUN 1–2 treff der "ordklasse" er "${k}" (f.eks. «work» som verb = «å jobbe» og «å arbeide»; «work» som substantiv = «en jobb» og «et arbeid»). Hvis «${word}» ikke kan være ${k}, svar med "treff":[].`;
+      const r2=await sample.json(q,{modelTier:'complex'});
+      const nye=(r2&&Array.isArray(r2.treff)?r2.treff:[]).filter(t=>klasse(t)===k&&!r.treff.some(x=>x.ord===t.ord&&klasse(x)===k));
+      r.treff.push(...nye.slice(0,2));
+    }catch(e){}
+  }
+  r.treff=r.treff.slice(0,5);
+}
+
 /* ---------- Without Claude: Google Translate + Ordbøkene API ---------- */
 const GLANG={fa:'fa-AF','rw-kb':'rw',tl:'tl',ku:'ku'};
 const gcode=l=>GLANG[l]||l;
@@ -390,7 +413,15 @@ async function gtrans(text,sl,tl){
   const res=await fetch(u); if(!res.ok)throw new Error('gt '+res.status);
   const d=await res.json();
   const main=(d[0]||[]).map(x=>x&&x[0]||'').join('').trim();
-  const alts=[];(d[1]||[]).forEach(e=>{(e&&e[1]||[]).forEach(w=>{if(w&&!alts.includes(w))alts.push(w)})});
+  // Ordbok-forslag kommer gruppert etter ordklasse (f.eks. work: substantiv arbeid/jobb, verb arbeide/jobbe).
+  // Ta de beste fra hver gruppe på omgang, så både substantiv og verb kommer med.
+  const groups=(d[1]||[]).map(e=>{
+    const scored=Array.isArray(e&&e[2])?e[2].filter(x=>x&&x[0]).map(x=>({w:x[0],s:+x[3]||0})):[];
+    if(scored.length)return scored.sort((a,b)=>b.s-a.s).map(x=>x.w);
+    return (e&&e[1]||[]).filter(Boolean);
+  }).filter(g=>g.length);
+  const alts=[];
+  for(let i=0;i<Math.max(0,...groups.map(g=>g.length));i++)groups.forEach(g=>{const w=g[i];if(w&&!alts.includes(w))alts.push(w)});
   let fix='';try{if(Array.isArray(d[7])&&d[7][1])fix=String(d[7][1]).replace(/<[^>]*>/g,'').trim()}catch(e){}
   return {main,alts,src:d[2]||'',fix};
 }
@@ -479,10 +510,11 @@ async function apiSearch(word,alts){
     else cands=[clean(word)];
     // Flere ord i svaret fra Google: prøv også hvert ord
     cands=cands.flatMap(c=>c.includes(' ')?[c,...c.split(' ').filter(w=>w.length>2)]:[c]);
-    cands=[...new Set(cands.filter(Boolean))].slice(0,6);
+    cands=[...new Set(cands.filter(Boolean))].slice(0,8);
     // 2. Slå opp i Ordbøkene
     const ids=[];
-    for(const c of cands){ if(ids.length>=3)break; try{(await ordbok(dict,c)).forEach(id=>{if(ids.length<3&&!ids.includes(id))ids.push(id)})}catch(e){} }
+    const MAXT=4, per=cands.length>1?1:3;
+    for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<per&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){} }
     // Prøv automatisk språkgjenkjenning hvis ingenting ble funnet
     if(!ids.length){
       const ta=await gtrans(word,'auto',tl).catch(()=>null);
@@ -515,6 +547,21 @@ async function apiSearch(word,alts){
     if(!ids.length){notFound(word,sugList);return}
     const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
     const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean);
+    // Sørg for både substantiv og verb når Google foreslår begge deler (f.eks. work: arbeid/jobb og arbeide/jobbe)
+    const harK=k=>treff.some(x=>x.ordklasse===k);
+    if(!fromNorsk&&(harK('substantiv')!==harK('verb'))){
+      const mangel=harK('substantiv')?'verb':'substantiv';
+      for(const c of cands){
+        if(harK(mangel))break;
+        try{
+          for(const id of (await ordbok(dict,c)).slice(0,2)){
+            if(ids.includes(id))continue;
+            const a2=await article(dict,id).catch(()=>null); const t2=a2&&buildTreff(a2);
+            if(t2&&t2.ordklasse===mangel){treff.push(t2);ids.push(id);break}
+          }
+        }catch(e){}
+      }
+    }
     if(!treff.length)throw new Error('none');
     // 3. Oversett tilbake til morsmålet
     await Promise.all(treff.map(async(x,i)=>{
