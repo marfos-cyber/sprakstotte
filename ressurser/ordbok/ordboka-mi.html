@@ -208,7 +208,7 @@ const LANGS=[
  ['ar','العربية – arabisk','ar-SA'],['fa','دری – dari','fa-IR'],['ps','پښتو – pashto','ps-AF'],['ti','ትግርኛ – tigrinja','ti-ER'],
  ['so','Soomaali – somali','so-SO'],['rw','Ikinyarwanda – kinyarwanda','rw-RW'],['rw-kb','Kinyabwisha – kinyabwisha (kinyarwanda-dialekt)','rw-RW'],['uk','Українська – ukrainsk','uk-UA'],['ru','Русский – russisk','ru-RU'],['pl','Polski – polsk','pl-PL'],
  ['lt','Lietuvių – litauisk','lt-LT'],['ku','Kurdî – kurdisk','ku'],['tr','Türkçe – tyrkisk','tr-TR'],['th','ไทย – thai','th-TH'],
- ['tl','Tagalog – filippinsk','fil-PH'],['es','Español – spansk','es-ES'],['fr','Français – fransk','fr-FR'],['de','Deutsch – tysk','de-DE'],['en','English – engelsk','en-GB']
+ ['tl','Tagalog – filippinsk','fil-PH'],['kyk','Kinamayo – kamayo (filippinsk)','fil-PH'],['es','Español – spansk','es-ES'],['fr','Français – fransk','fr-FR'],['de','Deutsch – tysk','de-DE'],['en','English – engelsk','en-GB']
 ];
 const $=id=>document.getElementById(id);
 const invis=t=>String(t||'').normalize('NFC').replace(/[\u0000-\u001F\u007F-\u009F\u00A0\u00AD\u1680\u180E\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF\uFFF9-\uFFFC]/g,' ').replace(/\s+/g,' ').trim();
@@ -276,7 +276,7 @@ function micClick(which){
   active=which; setSrc(which);
   if(dict){
     spoken='';partial='';$('q').value='';
-    const code=which==='no'?NO_CODES[Math.min(noIdx,2)]:lang.split('-')[0];
+    const code=which==='no'?NO_CODES[Math.min(noIdx,2)]:({kyk:'tl'}[lang]||lang.split('-')[0]);
     dict.start(code?{language:code}:undefined).catch(e=>{showMicError(e&&e.code);if(e&&e.code==='unavailable'&&which==='no')noIdx++});
     micLabel();return;
   }
@@ -420,7 +420,7 @@ async function sikreBeggeKI(word,r){
 }
 
 /* ---------- Without Claude: Google Translate + Ordbøkene API ---------- */
-const GLANG={fa:'fa-AF','rw-kb':'rw',tl:'tl',ku:'ku'};
+const GLANG={fa:'fa-AF','rw-kb':'rw',tl:'tl',ku:'ku',kyk:'ceb'};
 const gcode=l=>GLANG[l]||l;
 async function gtrans(text,sl,tl){
   const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=bd&dt=qca&sl='+encodeURIComponent(sl)+'&tl='+encodeURIComponent(tl)+'&q='+encodeURIComponent(text);
