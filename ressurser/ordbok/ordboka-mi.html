@@ -28,7 +28,7 @@ body{background:var(--page);padding-bottom:150px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg button{background:transparent;color:var(--soft);min-height:36px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--sun);color:var(--ontint)}
-.card{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:18px 20px 14px;margin-top:4px}
+.card{margin-top:clamp(12px,9vh,96px)!important;background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:18px 20px 14px;margin-top:4px}
 .search{display:flex;flex-direction:column;gap:8px}
 .inrow{display:flex;align-items:flex-start;gap:6px}
 .search input{flex:1;border:0;background:transparent;font-size:clamp(26px,6vw,34px);padding:4px 0;color:var(--ink);outline:none}
@@ -106,7 +106,7 @@ body{background:var(--page);padding-bottom:150px}
 main.wrap{padding-top:16px;padding-bottom:20px}
 .empty{color:var(--soft);text-align:center;padding:30px 0}
 .empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
-.alts{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--box);border-radius:20px;padding:16px;margin-bottom:16px}
+.alts{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--box);border-radius:20px;padding:16px;margin-top:14px}
 .alts h2{font-size:22px;margin:0 0 4px}
 .alts p{margin:0 0 12px;font-size:15px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
@@ -175,7 +175,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .kvb b{font-size:28px;line-height:1.1}
 .kvb .kvo{font-size:18px}
 .kvb small{font-size:15px;font-weight:400;color:var(--act)}
-.kvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:16px}
+.kvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:14px;font-size:16px}
 .kvseg{display:inline-flex;flex-wrap:wrap;gap:6px}
 .kvseg button{background:var(--bg);border:2px solid var(--line);min-height:44px;border-radius:12px}
 .kvseg button[aria-pressed=true]{background:var(--navy);color:var(--ontint);border-color:var(--navy)}
@@ -198,7 +198,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
  .top .wrap{padding-block:10px}
  .logo{font-size:19px}.logo i{width:28px;height:28px;font-size:15px}
  .seg button{min-height:34px;padding:0 10px;font-size:14px}
- .card{border-radius:20px;padding:12px 14px 10px}
+ .card{border-radius:20px;padding:12px 14px 10px;margin-top:clamp(8px,5vh,40px)!important}
  .search input{font-size:24px}
  .go{width:44px;height:44px}
  main.wrap{padding-top:10px}
@@ -795,7 +795,8 @@ const visOrd=x=>{const k=klasse(x);if(k==='verb')return /^å\s/.test(x.ord)?x.or
 function render(){
   const T=result.treff, kl=[...new Set(T.map(klasse))], flere=kl.length>1;
   if(kv&&!kl.includes(kv))kv=null;
-  if(flere&&!kv){
+  if(flere&&!kv)kv=klasse(T[0]);
+  if(false){
     const fs0=(result.forslag||[]).filter(Boolean);
     const sn0=(result.sug||fs0.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs0)}</div>`:'';
     const navn=kl.map(k=>kNavn(k).toLowerCase());
@@ -813,7 +814,7 @@ function render(){
   const saved=mine.some(m=>m.ord===t.ord&&m.mal===mal);
   const fs=(result.forslag||[]).filter(Boolean);
   const sugNote=(result.sug||fs.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs)}</div>`:'';
-  $('main').innerHTML=`${sugNote}${bar}${tabs}<article class="res">${cnt}
+  $('main').innerHTML=`${sugNote}<article class="res">${cnt}
     <div class="head">
       <div class="tr"><span class="word">${esc(t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(t.oversettelse||t.betydning||result.kilde)}</span></div>
       <button class="spk" id="spk" aria-label="Hør ordet" title="Hør ordet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -826,7 +827,7 @@ function render(){
       <button class="save" id="save">${saved?'✓ Lagret':'+ Lagre i ordene mine'}</button>
       <span>${result.kildeOrdbok?(t.a2?(mal==='nn'?'Forklaringa er skriven på A2-nivå. Bøying og døme er frå Nynorskordboka. Omsettinga er frå '+(googleOK?'Google Omsetjar':'MyMemory')+'.':'Forklaringen er skrevet på A2-nivå. Bøyning og eksempel er fra Bokmålsordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
     </div>
-  </article>`;
+  </article>${bar}${tabs}`;
 }
 $('main').addEventListener('keydown',e=>{const f=e.target.closest('td[data-say]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();say(f.dataset.say)}});
 $('main').addEventListener('click',e=>{
