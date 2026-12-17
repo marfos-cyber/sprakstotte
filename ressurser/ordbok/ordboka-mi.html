@@ -169,6 +169,19 @@ main.wrap{padding-top:28px;padding-bottom:20px}
 @keyframes b{to{transform:translateY(-10px)}}
 .err{background:var(--card);border-radius:18px;padding:18px}
 .err a{color:var(--ink);font-weight:700}
+.kv{background:var(--sun);color:var(--navy);border-radius:22px;padding:20px}
+.kv h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}
+.kv p{margin:0 0 14px;font-size:17px;font-weight:700}
+.kvb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.kvb button{background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:18px;min-height:96px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 0 var(--navy)}
+.kvb button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
+.kvb b{font-family:Outfit,sans-serif;font-size:28px;line-height:1.1}
+.kvb .kvo{font-size:18px}
+.kvb small{font-size:15px;font-weight:400;color:var(--tom)}
+.kvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:16px}
+.kvseg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.kvseg button{background:var(--bg);border:2px solid var(--line);min-height:44px;border-radius:12px}
+.kvseg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 </style>
 <main class="wrap" id="main" aria-live="polite">
   <div class="empty"><b>Hvilket ord vil du lære?</b>Trykk på en av knappene og si ordet på morsmålet eller på norsk – eller skriv det i feltet.</div>
@@ -204,7 +217,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let mal=store.get('ob-mal','bm'), lang=store.get('ob-lang','ar'), mine=store.get('ob-mine',[]);
-let result=null, pick=0;
+let result=null, pick=0, kv=null;
 let spoken='', partial='', askedMic=false, srAlts=[];
 let sample=null, dict=null, tts=null, rec=null, listening=false;
 
@@ -213,8 +226,8 @@ $('lang').value=lang;
 $('lang').addEventListener('change',e=>{lang=e.target.value;store.set('ob-lang',lang);micLabel();setSrc(src)});
 function setMal(m){mal=m;store.set('ob-mal',m);$('bm').setAttribute('aria-pressed',m==='bm');$('nn').setAttribute('aria-pressed',m==='nn');}
 setMal(mal);
-$('bm').addEventListener('click',()=>{setMal('bm');if(result)search(result.kilde)});
-$('nn').addEventListener('click',()=>{setMal('nn');if(result)search(result.kilde)});
+$('bm').addEventListener('click',()=>{setMal('bm');if(result)search(result.kilde,null,true)});
+$('nn').addEventListener('click',()=>{setMal('nn');if(result)search(result.kilde,null,true)});
 const langName=()=>{const l=LANGS.find(x=>x[0]===lang);return l?l[1].split('–').pop().trim():'morsmålet'};
 
 /* ---------- Claude capabilities (only inside claude.ai) ---------- */
@@ -362,7 +375,8 @@ Svar KUN med JSON, uten forklaring:
 Legg også til feltet "forslag" på øverste nivå: Hvis ordet eleven skrev kan være feilstavet eller feil hørt, gi 2–4 riktige ord på SAMME språk som eleven skrev, som eleven kanskje mente (f.eks. «bunsvil» -> ["bunnsvill"], «skol» -> ["skole","skal"]). Ellers "forslag":[].
 Hvis du ikke finner noe ord, svar {"kilde":"...","treff":[],"forslag":[...]}.`;
 }
-async function search(raw,alts){
+async function search(raw,alts,keep){
+  if(!keep)kv=null;
   alts=(alts||[]).filter(Boolean);
   const word=nopunct((raw||'').trim()); if(!word)return;
   $('q').value=word;
@@ -618,16 +632,32 @@ function boyTable(t){
   const keys=Object.keys(b); if(!keys.length) return `<table class="bt"><tbody><tr>${cell(t.ord,'grunnform')}</tr></tbody></table>`;
   return `<table class="bt"><thead><tr>${keys.map(x=>`<th>${esc(x.replace(/_/g,' '))}</th>`).join('')}</tr></thead><tbody><tr>${keys.map(x=>cell(b[x],x.replace(/_/g,' '))).join('')}</tr></tbody></table>`;
 }
+const KNAVN={substantiv:'Substantiv',verb:'Verb',adjektiv:'Adjektiv',adverb:'Adverb',pronomen:'Pronomen',preposisjon:'Preposisjon',konjunksjon:'Konjunksjon',subjunksjon:'Subjunksjon',interjeksjon:'Interjeksjon',determinativ:'Determinativ',tallord:'Tallord'};
+const kNavn=k=>KNAVN[k]||(k?k.charAt(0).toUpperCase()+k.slice(1):'Annet');
+const ogListe=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' og '+a[a.length-1];
+const visOrd=x=>{const k=klasse(x);if(k==='verb')return /^å\s/.test(x.ord)?x.ord:'å '+x.ord;if(k==='substantiv'&&x.boying&&x.boying.entall_ubestemt)return x.boying.entall_ubestemt;return x.ord};
 function render(){
-  const t=result.treff[pick];
-  const N=result.treff.length;
-  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord – velg det du mener</h2><p>«${esc(result.kilde)}» kan bety flere ting på norsk. Trykk for å se de andre.</p><div class="tabs">${result.treff.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${i+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(x.oversettelse)+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
-  const cnt=N>1?`<span class="count">Ord ${pick+1} av ${N}</span>`:'';
+  const T=result.treff, kl=[...new Set(T.map(klasse))], flere=kl.length>1;
+  if(kv&&!kl.includes(kv))kv=null;
+  if(flere&&!kv){
+    const fs0=(result.forslag||[]).filter(Boolean);
+    const sn0=(result.sug||fs0.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs0)}</div>`:'';
+    const navn=kl.map(k=>kNavn(k).toLowerCase());
+    $('main').innerHTML=`${sn0}<div class="kv"><h2>«${esc(result.kilde)}» kan være ${kl.length===2?'både ':''}${esc(ogListe(navn))}</h2><p>Velg ordklassen du mener:</p><div class="kvb">${kl.map(k=>{const xs=T.filter(x=>klasse(x)===k);const ov=[...new Set(xs.map(x=>x.oversettelse).filter(Boolean))];return `<button type="button" data-kv="${esc(k)}"><b>${esc(kNavn(k))}</b><span class="kvo">${xs.map(x=>esc(visOrd(x))).join(' · ')}</span>${ov.length?`<small dir="auto">${esc(ov.join(' · '))}</small>`:''}</button>`}).join('')}</div></div>`;
+    return;
+  }
+  const idx=T.map((x,i)=>i).filter(i=>!flere||klasse(T[i])===kv);
+  if(!idx.includes(pick))pick=idx[0];
+  const t=T[pick];
+  const N=idx.length;
+  const bar=flere?`<div class="kvbar"><span>«${esc(result.kilde)}» kan være ${kl.length===2?'både ':''}${ogListe(kl.map(k=>'<b>'+esc(kNavn(k).toLowerCase())+'</b>'))}. Du ser:</span><div class="kvseg" role="group" aria-label="Ordklasse">${kl.map(k=>`<button type="button" data-kv="${esc(k)}" aria-pressed="${k===kv}">${esc(kNavn(k))}</button>`).join('')}</div></div>`:'';
+  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord${flere?' som er '+esc(kNavn(kv).toLowerCase()):''} – velg det du mener</h2><p>«${esc(result.kilde)}» kan bety flere ting på norsk. Trykk for å se de andre.</p><div class="tabs">${idx.map((i,n)=>[T[i],i,n]).map(([x,i,n])=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${n+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(x.oversettelse)+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
+  const cnt=N>1?`<span class="count">Ord ${idx.indexOf(pick)+1} av ${N}</span>`:'';
   const forms=boyTable(t);
   const saved=mine.some(m=>m.ord===t.ord&&m.mal===mal);
   const fs=(result.forslag||[]).filter(Boolean);
   const sugNote=(result.sug||fs.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs)}</div>`:'';
-  $('main').innerHTML=`${sugNote}${tabs}<article class="res">${cnt}
+  $('main').innerHTML=`${sugNote}${bar}${tabs}<article class="res">${cnt}
     <div class="head">
       <div class="tr"><span class="word">${esc(t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(t.oversettelse||t.betydning||result.kilde)}</span></div>
       <button class="spk" id="spk" aria-label="Hør ordet" title="Hør ordet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -645,6 +675,7 @@ function render(){
 $('main').addEventListener('keydown',e=>{const f=e.target.closest('td[data-say]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();say(f.dataset.say)}});
 $('main').addEventListener('click',e=>{
   const sg=e.target.closest('[data-sug]'); if(sg){search(sg.dataset.sug);return}
+  const kb=e.target.closest('[data-kv]'); if(kb){kv=kb.dataset.kv;pick=result.treff.findIndex(x=>klasse(x)===kv);render();try{$('main').scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}return}
   const tab=e.target.closest('.tabs button'); if(tab){pick=+tab.dataset.i;render();return}
   if(e.target.closest('#spk')){say(result.treff[pick].ord);return}
   const f=e.target.closest('td[data-say]'); if(f){say(f.dataset.say);return}
