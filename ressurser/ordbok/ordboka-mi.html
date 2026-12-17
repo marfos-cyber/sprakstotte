@@ -358,7 +358,19 @@ function kbHint(){
 }
 $('mic').addEventListener('click',()=>micClick(src));
 $('swap').addEventListener('click',()=>{setSrc(src==='mt'?'no':'mt');micLabel()});
-$('q').addEventListener('input',()=>{$('qx').hidden=!$('q').value});
+// Søk automatisk når eleven slutter å skrive (som Google Oversetter)
+let autoT=null, sistAuto='';
+$('q').addEventListener('input',()=>{
+  $('qx').hidden=!$('q').value;
+  clearTimeout(autoT);
+  if(listening)return;
+  autoT=setTimeout(()=>{
+    const w=nopunct($('q').value);
+    const key=[w.toLowerCase(),mal,src,lang].join('|');
+    if(w.length<2||key===sistAuto)return;
+    sistAuto=key;search(w);
+  },800);
+});
 $('qx').addEventListener('click',()=>{$('q').value='';$('qx').hidden=true;$('q').focus()});
 $('micNo').addEventListener('click',()=>micClick('no'));
 
@@ -428,25 +440,34 @@ Svar KUN med JSON, uten forklaring:
 Legg også til feltet "forslag" på øverste nivå: Hvis ordet eleven skrev kan være feilstavet eller feil hørt, gi 2–4 riktige ord på SAMME språk som eleven skrev, som eleven kanskje mente, med det vanligste ordet først (f.eks. «bunsvil» -> ["bunnsvill"], «skol» -> ["skole","skal"]). Ellers "forslag":[].
 Hvis du ikke finner noe ord, svar {"kilde":"...","treff":[],"forslag":[...]}.`;
 }
+let sokId=0;
 async function search(raw,alts,keep){
-  if(!keep)kv=null;
+  clearTimeout(autoT);
   alts=(alts||[]).filter(Boolean);
   const word=nopunct((raw||'').trim()); if(!word)return;
-  $('q').value=word;
+  if(!keep)kv=null;
+  const my=++sokId;
+  sistAuto=[word.toLowerCase(),mal,src,lang].join('|');
+  if(nopunct($('q').value)!==word)$('q').value=word;
+  $('qx').hidden=false;
   if(!sample&&(samplePromise||inClaude)){
     $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
     for(let i=0;i<50&&!samplePromise;i++)await new Promise(r=>setTimeout(r,100));
     if(samplePromise)await Promise.race([samplePromise,new Promise(r=>setTimeout(r,8000))]);
   }
-  if(!sample) return apiSearch(word,alts);
+  if(my!==sokId)return;
+  if(!sample) return apiSearch(word,alts,my);
   $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
   try{
     const r=await sample.json(prompt(word),{modelTier:'complex'});
+    if(my!==sokId)return;
     if(!r||!Array.isArray(r.treff)||!r.treff.length){notFound(word,(r&&r.forslag)||[]);return}
     await sikreBeggeKI(word,r);
+    if(my!==sokId)return;
     if(false){$('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>Sjekk skrivemåten, eller prøv et annet ord.</div>`;return}
     result=r;result.kilde=word;result.treff=etterFrekvens(r.treff,x=>x.ord);result.forslag=etterFrekvens((r.forslag||[]).filter(f=>f&&f.toLowerCase()!==word.toLowerCase())).slice(0,4);pick=0;render();
   }catch(e){
+    if(my!==sokId)return;
     if(e&&e.code==='not_granted'){sample=null;showOffline(word);return}
     $('main').innerHTML=`<div class="err"><b>Noe gikk galt.</b><br>${e&&e.code==='rate_limited'?'Vent litt, og prøv igjen.':'Prøv igjen om litt.'}</div>`;
   }
@@ -598,7 +619,8 @@ function buildTreff(a){
   return {a2:!!a2,valgfrie_former:dup,ord:lem.lemma,ordklasse:wc,kjonn:wc==='substantiv'?g:'',forklaring:forkl,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',_id:a.article_id};
 }
 const clean=w=>invis(w).toLowerCase().replace(/^(en|ei|et|ein|eit|å)\s+/,'').replace(/[.!?,]+$/,'').trim();
-async function apiSearch(word,alts){
+async function apiSearch(word,alts,my){
+  const gammel=()=>my!==undefined&&my!==sokId;
   alts=alts||[];
   $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
   const dict=mal, tl=mal==='nn'?'nn':'no', ml=gcode(lang);
@@ -650,6 +672,7 @@ async function apiSearch(word,alts){
       }catch(e){} if(ids.length)break }
     }
     if(!ids.length && !fromNorsk){ try{(await ordbok(dict,clean(word))).slice(0,3).forEach(id=>ids.push(id));if(ids.length)fromNorsk=true}catch(e){} }
+    if(gammel())return;
     if(!ids.length&&!oversatt){showOffline(word);return}
     if(!ids.length){notFound(word,sugList);return}
     const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
@@ -721,8 +744,9 @@ async function apiSearch(word,alts){
         x.eksempel_oversatt=out;
       }
     }));
+    if(gammel())return;
     result={kilde:word,treff:etterFrekvens(treff,x=>x.ord),kildeOrdbok:true,sug:usedSug,forslag:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
-  }catch(e){showOffline(word,true)}
+  }catch(e){if(!gammel())showOffline(word,true)}
 }
 function sugChips(list){return list.length?`<div class="sugg"><span>Mente du kanskje:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
 function notFound(word,list){
