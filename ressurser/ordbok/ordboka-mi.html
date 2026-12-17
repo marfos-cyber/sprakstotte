@@ -745,6 +745,9 @@ async function apiSearch(word,alts,my){
     const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
     const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean).filter(x=>!(svak.has(x._id)&&rangOrd(x.ord)>=rangOrd(svak.get(x._id))));
     treff.push(...ekstra);
+    // Skjul sjeldne ordklasser når A2-lista bare har ordet i én ordklasse (f.eks. «spise» som verb, ikke det sjeldne substantivet «en spise»)
+    {const L=mal==='nn'?A2NN:A2;const ok=x=>{const ks=['s','v','a'].filter(k=>L[x.ord.toLowerCase()+'|'+k]);return !ks.length||ks.includes(A2K[x.ordklasse])};
+     const f=treff.filter(ok);if(f.length&&f.length<treff.length){treff.length=0;treff.push(...f)}}
     // Sørg for både substantiv og verb når Google foreslår begge deler (f.eks. work: arbeid/jobb og arbeide/jobbe)
     const harK=k=>treff.some(x=>x.ordklasse===k);
     if(!fromNorsk&&(harK('substantiv')!==harK('verb'))){
