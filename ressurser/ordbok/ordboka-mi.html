@@ -576,6 +576,37 @@ async function apiSearch(word,alts){
         }catch(e){}
       }
     }
+    // Finn den andre ordklassen når Google bare gir én (f.eks. work: arbeid -> å arbeide / å jobbe)
+    if(!fromNorsk&&treff.length&&(harK('substantiv')!==harK('verb'))){
+      const mangel=harK('substantiv')?'verb':'substantiv';
+      const kand=[];
+      treff.forEach(x=>{
+        if(mangel==='verb'&&x.ordklasse==='substantiv'&&!/e$/.test(x.ord))kand.push(x.ord+'e');
+        if(mangel==='substantiv'&&x.ordklasse==='verb'&&/e$/.test(x.ord))kand.push(x.ord.slice(0,-1));
+      });
+      try{
+        const en=ml==='en'?word:(((await gtrans(word,ml,'en').catch(()=>null))||{}).main||'');
+        if(en&&!/\s/.test(en.trim())){
+          const pv=await gtrans((mangel==='verb'?'to ':'the ')+en.trim(),'en',tl).catch(()=>null);
+          if(pv)[pv.main,...pv.alts].forEach(c=>{c=clean(c).replace(/^(den|det|de|dei)\s+/,'');if(c&&!c.includes(' '))kand.push(c)});
+        }
+      }catch(e){}
+      const lik=(a,b)=>{a=invis(a).toLowerCase().replace(/^(to|a|an|the)\s+/,'').replace(/[.!?,]+$/,'');b=invis(b).toLowerCase().replace(/^(to|a|an|the)\s+/,'').replace(/[.!?,]+$/,'');if(!a||!b)return false;if(a.includes(b)||b.includes(a))return true;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i>=3&&i>=Math.min(4,Math.min(a.length,b.length)-1)};
+      let nye=0;
+      for(const c of [...new Set(kand)]){
+        if(nye>=2)break;
+        try{
+          for(const id of (await ordbok(dict,c)).slice(0,2)){
+            if(ids.includes(id))continue;
+            const a2=await article(dict,id).catch(()=>null); const t2=a2&&buildTreff(a2);
+            if(!t2||t2.ordklasse!==mangel||treff.some(x=>x.ord===t2.ord&&x.ordklasse===mangel))continue;
+            const pre=mangel==='verb'?'å ':((t2.boying.entall_ubestemt||'').split(' ')[0]+' ');
+            const bt=await gtrans((pre+t2.ord).trim(),tl,ml).catch(()=>null);
+            if(bt&&[bt.main,...bt.alts].some(o=>lik(o,word))){treff.push(t2);ids.push(id);nye++;break}
+          }
+        }catch(e){}
+      }
+    }
     if(!treff.length)throw new Error('none');
     // 3. Oversett tilbake til morsmålet
     await Promise.all(treff.map(async(x,i)=>{
