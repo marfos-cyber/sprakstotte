@@ -576,9 +576,19 @@ function buildTreff(a){
   const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x))};
   let ex=o.ex.find(okEx)||'';
   if(!ex){
-    if(wc==='substantiv'&&b.entall_ubestemt)ex=(mal==='nn'?'Dette er ':'Dette er ')+b.entall_ubestemt;
-    else if(wc==='verb'&&b.infinitiv)ex=(mal==='nn'?'Eg likar ':'Jeg liker ')+b.infinitiv;
-    else if(wc==='adjektiv'&&b.intetkjonn)ex=(mal==='nn'?'Det er ':'Det er ')+b.intetkjonn;
+    // Enkle setningsmønstre når ordboka ikke har et godt eksempel. Samme ord får alltid samme mønster.
+    const nn=mal==='nn', h=[...lem.lemma].reduce((s,c)=>s+c.charCodeAt(0),0);
+    const velg=list=>list[h%list.length];
+    if(wc==='substantiv'&&b.entall_ubestemt){
+      const be=b.entall_bestemt||b.entall_ubestemt;
+      ex=velg(nn?['Vi snakkar om '+be,'Eg har eit spørsmål om '+be,'Kan du fortelje meg om '+be+'?','Eg lærer om '+be]:['Vi snakker om '+be,'Jeg har et spørsmål om '+be,'Kan du fortelle meg om '+be+'?','Jeg lærer om '+be]);
+    }else if(wc==='verb'&&b.infinitiv){
+      const i=b.infinitiv;
+      ex=velg(nn?['Det er viktig '+i,'Eg prøver '+i,'Eg likar '+i,'Vi lærer '+i]:['Det er viktig '+i,'Jeg prøver '+i,'Jeg liker '+i,'Vi lærer '+i]);
+    }else if(wc==='adjektiv'&&b.intetkjonn){
+      const n=b.intetkjonn;
+      ex=velg(nn?['Det er '+n,'Det er veldig '+n,'Eg synest det er '+n,'Er det '+n+'?']:['Det er '+n,'Det er veldig '+n,'Jeg synes det er '+n,'Er det '+n+'?']);
+    }
   }
   if(ex){ex=ex.charAt(0).toUpperCase()+ex.slice(1);if(!/[.!?…]$/.test(ex))ex+='.'}
   const pis=(lem.paradigm_info||[]).filter(p=>!p.to);
