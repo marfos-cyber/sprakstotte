@@ -702,10 +702,11 @@ async function apiSearch(word,alts,my){
     cands=[...new Set(cands.filter(Boolean))].slice(0,8);
     // 2. Slå opp i Ordbøkene
     const ids=[];
+    const svak=new Map(); // grunnform-treff: beholdes bare hvis grunnformen er et vanligere ord (lest -> lese, men ikke spise -> spis)
     const MAXT=4, per=cands.length>1?1:3;
     for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<per&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){}
       // Ta også med grunnformen hvis kandidaten er en bøyd form
-      if(ids.length<MAXT){const g=await ordbokGrunnform(dict,c);const ny=g.find(id=>!ids.includes(id));if(ny)ids.push(ny)} }
+      if(!fromNorsk&&ids.length<MAXT){const g=await ordbokGrunnform(dict,c);const ny=g.find(id=>!ids.includes(id));if(ny){ids.push(ny);svak.set(ny,c)}} }
     // Prøv automatisk språkgjenkjenning hvis ingenting ble funnet
     if(!ids.length){
       const ta=await gtrans(word,'auto',tl).catch(()=>null);
@@ -742,7 +743,7 @@ async function apiSearch(word,alts,my){
     if(!ids.length&&!ekstra.length){notFound(word,sugList);return}
     if(ekstra.length&&src==='no')fromNorsk=true;
     const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
-    const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean);
+    const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean).filter(x=>!(svak.has(x._id)&&rangOrd(x.ord)>=rangOrd(svak.get(x._id))));
     treff.push(...ekstra);
     // Sørg for både substantiv og verb når Google foreslår begge deler (f.eks. work: arbeid/jobb og arbeide/jobbe)
     const harK=k=>treff.some(x=>x.ordklasse===k);
