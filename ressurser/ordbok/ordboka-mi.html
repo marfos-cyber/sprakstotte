@@ -564,6 +564,10 @@ async function ordbok(dict,w){
   }
   return [];
 }
+// Grunnformen når ordet er en bøyd form (f.eks. «lest» -> «lese»)
+async function ordbokGrunnform(dict,w){
+  try{const r=await fetch('https://ord.uib.no/api/articles?w='+encodeURIComponent(w)+'&dict='+dict+'&scope=i');if(!r.ok)return [];const j=await r.json();return (j.articles&&j.articles[dict])||[]}catch(e){return []}
+}
 async function article(dict,id){const r=await fetch('https://ord.uib.no/'+dict+'/article/'+id+'.json');if(!r.ok)throw new Error('art');return r.json()}
 function buildTreff(a){
   const lem=a.lemmas&&a.lemmas[0]; if(!lem)return null;
@@ -625,7 +629,7 @@ function buildTreff(a){
   const a2=a2Forkl(lem.lemma,wc);if(a2)forkl=a2;
   return {a2:!!a2,valgfrie_former:dup,ord:lem.lemma,ordklasse:wc,kjonn:wc==='substantiv'?g:'',forklaring:forkl,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',_id:a.article_id};
 }
-const clean=w=>invis(w).toLowerCase().replace(/^(en|ei|et|ein|eit|å)\s+/,'').replace(/[.!?,]+$/,'').trim();
+const clean=w=>invis(w).toLowerCase().replace(/^((for\s+)?å|en|ei|et|ein|eit)\s+/,'').replace(/[.!?,]+$/,'').trim();
 async function apiSearch(word,alts,my){
   const gammel=()=>my!==undefined&&my!==sokId;
   alts=alts||[];
@@ -641,6 +645,11 @@ async function apiSearch(word,alts,my){
     else if(t&&/^(no|nb|nn)$/.test(t.src)){fromNorsk=true;cands=[clean(word)]}
     else if(t){cands=[clean(t.main),...t.alts.map(clean)]}
     else cands=[clean(word)];
+    // Engelsk: oversett også «to …» for å finne verbet (f.eks. «read» -> «å lese», ikke bare «lest»)
+    if(src!=='no'&&!fromNorsk&&ml==='en'&&!/\s/.test(word)){
+      const tv=await gtrans('to '+word,'en',tl).catch(()=>null);
+      if(tv)[tv.main,...tv.alts].map(clean).filter(c=>c&&!c.includes(' ')).reverse().forEach(c=>{cands.splice(1,0,c)});
+    }
     const oversatt=src==='no'||!!(t&&t.main);
     // Flere ord i svaret fra Google: prøv også hvert ord
     cands=cands.flatMap(c=>c.includes(' ')?[c,...c.split(' ').filter(w=>w.length>2)]:[c]);
@@ -648,7 +657,9 @@ async function apiSearch(word,alts,my){
     // 2. Slå opp i Ordbøkene
     const ids=[];
     const MAXT=4, per=cands.length>1?1:3;
-    for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<per&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){} }
+    for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<per&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){}
+      // Ta også med grunnformen hvis kandidaten er en bøyd form
+      if(ids.length<MAXT){const g=await ordbokGrunnform(dict,c);const ny=g.find(id=>!ids.includes(id));if(ny)ids.push(ny)} }
     // Prøv automatisk språkgjenkjenning hvis ingenting ble funnet
     if(!ids.length){
       const ta=await gtrans(word,'auto',tl).catch(()=>null);
