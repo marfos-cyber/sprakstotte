@@ -679,7 +679,6 @@ async function apiSearch(word,alts,my){
     let cands=[], fromNorsk=false;
     let t=src==='no'?null:await gtrans(word,ml,tl).catch(()=>null);
     // Hvis Google ikke oversatte (ordet er kanskje på et annet språk, f.eks. engelsk): la Google finne språket selv
-    if(src!=='no'&&(!t||!t.main||t.main.toLowerCase()===word.toLowerCase())){const ta=await gtrans(word,'auto',tl).catch(()=>null);if(ta&&ta.main)t=ta}
     // Ordet ble ikke oversatt: er det kanskje et norsk ord (f.eks. fagord som «bunnsvill» skrevet med engelsk valgt)?
     if(src!=='no'&&(!t||!t.main||clean(t.main)===clean(word))){
       const w0=clean(word), L=mal==='nn'?A2NN:A2;
@@ -687,6 +686,7 @@ async function apiSearch(word,alts,my){
       if(!norsk){try{norsk=(await ordbok(dict,w0)).length>0}catch(e){}}
       if(norsk)t={main:word,alts:[],src:'no',fix:''};
     }
+    if(src!=='no'&&!(t&&t.src==='no')&&(!t||!t.main||t.main.toLowerCase()===word.toLowerCase())){const ta=await gtrans(word,'auto',tl).catch(()=>null);if(ta&&ta.main)t=ta}
     if(src==='no'){fromNorsk=true;cands=[clean(word),...alts.map(clean)]}
     else if(t&&/^(no|nb|nn)$/.test(t.src)){fromNorsk=true;cands=[clean(word)]}
     else if(t){cands=[clean(t.main),...t.alts.map(clean)]}
@@ -814,7 +814,7 @@ async function apiSearch(word,alts,my){
     }));
     if(gammel())return;
     const sortert=etterFrekvens(treff,x=>x.ord);if(fromNorsk){const w0=clean(word);sortert.sort((a,b)=>(b.ord.toLowerCase()===w0)-(a.ord.toLowerCase()===w0))}
-    result={kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
+    result={kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:ekstra.length?[]:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
   }catch(e){if(!gammel())showOffline(word,true)}
 }
 function sugChips(list){return list.length?`<div class="sugg"><span>Mente du:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
