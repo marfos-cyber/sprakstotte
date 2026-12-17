@@ -122,14 +122,14 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .count{display:inline-block;background:var(--navy);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:10px}
 .res{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:22px}
 .head{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.word{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1;color:var(--ink)}
+.word{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1;color:var(--act)}
 .spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--sun);color:var(--ontint);display:grid;place-items:center}
 .spk svg{width:26px;height:26px}
 .chip{display:inline-block;background:var(--tom);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
 .chip.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .tr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .tr .eq{font-size:clamp(22px,3vw,30px);color:var(--soft);font-weight:500}
-.tr .mt{font-size:clamp(22px,3vw,30px);font-weight:700;color:var(--act);line-height:1.1}
+.tr .mt{font-size:clamp(20px,2.6vw,26px);font-weight:600;color:var(--ink);line-height:1.1}
 .def{font-size:19px;margin:12px 0 0;max-width:60ch}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .boy{margin-top:20px}
@@ -207,7 +207,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
  .head{gap:10px}
  .word{font-size:clamp(26px,7vw,30px)}
  .tr{gap:8px}
- .tr .eq,.tr .mt{font-size:clamp(20px,5vw,24px)}
+ .tr .eq,.tr .mt{font-size:clamp(18px,4.6vw,21px)}
  .spk{width:44px;height:44px}.spk svg{width:22px;height:22px}
  .def{font-size:17px;margin-top:8px}
  .meta{margin-top:8px}
@@ -596,7 +596,9 @@ function buildTreff(a){
   // Ordbokas forklaringer er ofte for vanskelige for A2: vis bare korte forklaringer, ellers bare synonym
   let base=main?aa(main.t):''; if(base.split(' ').length>6)base='';
   const syn1=synT?synT.split(/,\s*/)[0]:'';
-  let forkl=syn1?'samme som: '+syn1:base;
+  // «motsatt sur» -> «motsatt av sur», «jf. …» -> «se også …», ellers «samme som: …»
+  const synTekst=t=>/^motsatt\s+/i.test(t)?t.replace(/^motsatt\s+(av\s+)?/i,'motsatt av '):/^jf\.?\s+/i.test(t)?t.replace(/^jf\.?\s+/i,'se også '):'samme som: '+t;
+  let forkl=syn1?synTekst(syn1):base;
   const finite=new Set([...['er','har','kan','skal','vil','må','blir','går','får','gjør','sier','ser','tar','kommer','liker','bor','spiser','drikker','jobber','leser','bruker','trenger','lager','kjører'],
     ...inf.filter(x=>x.word_form&&x.tags.includes('Pres')&&!x.tags.includes('Pass')).map(x=>x.word_form)]);
   const PAST=new Set(['var','hadde','kunne','skulle','ville','måtte','ble','gikk','fikk','gjorde','sa','så','tok','kom',...inf.filter(x=>x.word_form&&x.tags.includes('Past')).map(x=>x.word_form)]);
@@ -830,7 +832,7 @@ function render(){
       <div class="tr"><span class="word">${esc(t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(t.oversettelse||t.betydning||result.kilde)}</span></div>
       <button class="spk" id="spk" aria-label="Hør ordet" title="Hør ordet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     </div>
-    ${t.forklaring?`<p class="def">${esc(/^verb/i.test(t.ordklasse||'')&&!/^(å|samme som)\s/i.test(t.forklaring)?'å '+t.forklaring.charAt(0).toLowerCase()+t.forklaring.slice(1):t.forklaring)}</p>`:''}
+    ${t.forklaring?`<p class="def">${esc(/^verb/i.test(t.ordklasse||'')&&!/^(å|samme som|motsatt av|se også)\s/i.test(t.forklaring)?'å '+t.forklaring.charAt(0).toLowerCase()+t.forklaring.slice(1):t.forklaring)}</p>`:''}
     <div class="meta"><span class="chip">${esc(t.ordklasse)}</span>${t.kjonn?`<span class="chip alt">${esc(t.kjonn)}</span>`:''}<span class="chip alt">${malNavn()}</span></div>
     ${t.eksempel?`<div class="ex"><p><b>${esc(t.eksempel)}</b></p><p class="t" dir="auto">${esc(t.eksempel_oversatt||'')}</p></div>`:''}
     <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Ordet har <b>flere riktige former</b>. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle</a></p>`:''}</div>
