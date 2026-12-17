@@ -439,9 +439,14 @@ async function gtrans(text,sl,tl){
 }
 async function mmtrans(text,sl,tl){
   const c=x=>x==='auto'?'autodetect':x==='no'?'nb':String(x).split('-')[0];
-  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+c(sl)+'|'+c(tl));
-  if(!r.ok)throw new Error('mm '+r.status);
-  const j=await r.json(); if(+j.responseStatus!==200)throw new Error('mm '+j.responseStatus);
+  const hent=async(a,b)=>{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+c(a)+'|'+c(b));
+    if(!r.ok)throw new Error('mm '+r.status);const j=await r.json();if(+j.responseStatus!==200)throw new Error('mm '+j.responseStatus);return j};
+  // MyMemory har ikke maskinoversettelse for nynorsk, og gir da en tilfeldig setning som bare så vidt ligner (lav "match").
+  // Godta bare gode treff; ellers prøv med bokmål i stedet for nynorsk.
+  const god=j=>+(j.responseData&&j.responseData.match)>=0.5;
+  let j=await hent(sl,tl);
+  if(!god(j)&&(sl==='nn'||tl==='nn')){const j2=await hent(sl==='nn'?'nb':sl,tl==='nn'?'nb':tl);if(god(j2))j=j2}
+  if(!god(j))throw new Error('mm svakt treff');
   const strip=x=>invis(x).replace(/^[\s\-–«»"'.¿¡]+|[\s.!?,;:…«»"']+$/gu,'').trim();
   const main=strip(j.responseData&&j.responseData.translatedText);
   if(!main||/MYMEMORY WARNING/i.test(main))throw new Error('mm kvote');
