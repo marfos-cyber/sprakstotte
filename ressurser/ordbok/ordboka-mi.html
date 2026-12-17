@@ -181,7 +181,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .kvseg button[aria-pressed=true]{background:var(--navy);color:var(--ontint);border-color:var(--navy)}
 </style>
 <main class="wrap" id="main" aria-live="polite">
-  <div class="empty"><b>Hvilket ord vil du lære?</b>Skriv ordet, eller trykk på mikrofonen og si det.</div>
+  <div class="empty"><b>Hvilket ord vil du lære?</b></div>
 </main>
 
 <style>
@@ -297,7 +297,7 @@ function initClaude(){
     d.onState(({state,reason})=>{
       listening=state!=='idle';micLabel();
       if(state==='starting')$('hint').textContent='Starter mikrofonen …';
-      else if(state==='listening')$('hint').textContent='Jeg hører … Si ordet. Trykk på knappen igjen når du er ferdig.';
+      else if(state==='listening')$('hint').textContent='Jeg hører … Si ordet.';
       else if(state==='finishing')$('hint').textContent='Et øyeblikk …';
       else{
         const w=(spoken||partial||'').trim();
@@ -755,10 +755,10 @@ async function apiSearch(word,alts,my){
     result={kilde:word,treff:etterFrekvens(treff,x=>x.ord),kildeOrdbok:true,sug:usedSug,forslag:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
   }catch(e){if(!gammel())showOffline(word,true)}
 }
-function sugChips(list){return list.length?`<div class="sugg"><span>Mente du kanskje:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
+function sugChips(list){return list.length?`<div class="sugg"><span>Mente du:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
 function notFound(word,list){
   list=etterFrekvens((list||[]).filter(Boolean)).slice(0,4);
-  $('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>${list.length?'Kanskje du skrev ordet litt feil? Trykk på ordet du mente:':'Sjekk skrivemåten, eller prøv et annet ord.'}${sugChips(list)}</div>`;
+  $('main').innerHTML=`<div class="err"><b>Fant ikke ordet «${esc(word)}».</b><br>${list.length?'':'Sjekk skrivemåten.'}${sugChips(list)}</div>`;
 }
 function showOffline(word){
   const w=encodeURIComponent(word);
@@ -799,16 +799,16 @@ function render(){
     const fs0=(result.forslag||[]).filter(Boolean);
     const sn0=(result.sug||fs0.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs0)}</div>`:'';
     const navn=kl.map(k=>kNavn(k).toLowerCase());
-    $('main').innerHTML=`${sn0}<div class="kv"><h2>«${esc(result.kilde)}» kan være ${kl.length===2?'både ':''}${esc(ogListe(navn))}</h2><p>Velg ordklassen du mener:</p><div class="kvb">${kl.map(k=>{const xs=T.filter(x=>klasse(x)===k);const ov=[...new Set(xs.map(x=>x.oversettelse).filter(Boolean))];return `<button type="button" data-kv="${esc(k)}"><b>${esc(kNavn(k))}</b><span class="kvo">${xs.map(x=>esc(visOrd(x))).join(' · ')}</span>${ov.length?`<small dir="auto">${esc(ov.join(' · '))}</small>`:''}</button>`}).join('')}</div></div>`;
+    $('main').innerHTML=`${sn0}<div class="kv"><h2>«${esc(result.kilde)}» kan være ${kl.length===2?'både ':''}${esc(ogListe(navn))}</h2><div class="kvb">${kl.map(k=>{const xs=T.filter(x=>klasse(x)===k);const ov=[...new Set(xs.map(x=>x.oversettelse).filter(Boolean))];return `<button type="button" data-kv="${esc(k)}"><b>${esc(kNavn(k))}</b><span class="kvo">${xs.map(x=>esc(visOrd(x))).join(' · ')}</span>${ov.length?`<small dir="auto">${esc(ov.join(' · '))}</small>`:''}</button>`}).join('')}</div></div>`;
     return;
   }
   const idx=T.map((x,i)=>i).filter(i=>!flere||klasse(T[i])===kv);
   if(!idx.includes(pick))pick=idx[0];
   const t=T[pick];
   const N=idx.length;
-  const bar=flere?`<div class="kvbar"><span>«${esc(result.kilde)}» kan være ${kl.length===2?'både ':''}${ogListe(kl.map(k=>'<b>'+esc(kNavn(k).toLowerCase())+'</b>'))}. Du ser:</span><div class="kvseg" role="group" aria-label="Ordklasse">${kl.map(k=>`<button type="button" data-kv="${esc(k)}" aria-pressed="${k===kv}">${esc(kNavn(k))}</button>`).join('')}</div></div>`:'';
-  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord${flere?' som er '+esc(kNavn(kv).toLowerCase()):''} – velg det du mener</h2><p>«${esc(result.kilde)}» kan bety flere ting på norsk. Trykk for å se de andre.</p><div class="tabs">${idx.map((i,n)=>[T[i],i,n]).map(([x,i,n])=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${n+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(x.oversettelse)+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
-  const cnt=N>1?`<span class="count">Ord ${idx.indexOf(pick)+1} av ${N}</span>`:'';
+  const bar=flere?`<div class="kvbar"><span>«${esc(result.kilde)}» kan være:</span><div class="kvseg" role="group" aria-label="Ordklasse">${kl.map(k=>`<button type="button" data-kv="${esc(k)}" aria-pressed="${k===kv}">${esc(kNavn(k))}</button>`).join('')}</div></div>`:'';
+  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord${flere?' som er '+esc(kNavn(kv).toLowerCase()):''}</h2><div class="tabs">${idx.map((i,n)=>[T[i],i,n]).map(([x,i,n])=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${n+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(x.oversettelse)+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
+  const cnt='';
   const forms=boyTable(t);
   const saved=mine.some(m=>m.ord===t.ord&&m.mal===mal);
   const fs=(result.forslag||[]).filter(Boolean);
@@ -821,7 +821,7 @@ function render(){
     ${t.forklaring?`<p class="def">${esc(/^verb/i.test(t.ordklasse||'')&&!/^(å|samme som)\s/i.test(t.forklaring)?'å '+t.forklaring.charAt(0).toLowerCase()+t.forklaring.slice(1):t.forklaring)}</p>`:''}
     <div class="meta"><span class="chip">${esc(t.ordklasse)}</span>${t.kjonn?`<span class="chip alt">${esc(t.kjonn)}</span>`:''}<span class="chip alt">${malNavn()}</span></div>
     ${t.eksempel?`<div class="ex"><p><b>${esc(t.eksempel)}</b></p><p class="t" dir="auto">${esc(t.eksempel_oversatt||'')}</p></div>`:''}
-    <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Dette ordet har <b>flere riktige former</b>. Her ser du den vanligste. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle formene på ordbøkene.no</a></p>`:''}</div>
+    <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Ordet har <b>flere riktige former</b>. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle</a></p>`:''}</div>
     <div class="foot">
       <button class="save" id="save">${saved?'✓ Lagret':'+ Lagre i ordene mine'}</button>
       <span>${result.kildeOrdbok?(t.a2?(mal==='nn'?'Forklaringa er skriven på A2-nivå. Bøying og døme er frå Nynorskordboka. Omsettinga er frå '+(googleOK?'Google Omsetjar':'MyMemory')+'.':'Forklaringen er skrevet på A2-nivå. Bøyning og eksempel er fra Bokmålsordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
