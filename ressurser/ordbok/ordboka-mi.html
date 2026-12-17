@@ -620,7 +620,7 @@ function buildTreff(a){
   const SÅRT=/(?<!\p{L})(dø|død|døde|drep\p{L}*|slå|slår|skyt\p{L}*|våpen|kniv|blod|hat\p{L}*|sint|gråt\p{L}*|gråter|syk|sjuk|vondt|vond|redd|lei seg|ensom|einsam|fyll\p{L}*|øl|vin|sprit|røyk\p{L}*|naken|krig|fengsel|politi\p{L}*|stjel\p{L}*|tyv|dum|idiot|stygg|feit|tjukk|skilsmisse|begravelse|gravferd)(?!\p{L})/u;
   const sårtOrd=SÅRT.test(lem.lemma.toLowerCase());
   // Adjektiv: bare eksempler der ordet står som vanlig adjektiv (søt/søte), ikke bare «søtt», som ofte er adverb
-  const adjFormer=new Set([lem.lemma,b.hankjonn_hunkjonn,b.bestemt_form,b.flertall].filter(Boolean).map(x=>x.toLowerCase()));
+  const adjFormer=new Set([lem.lemma,b.hankjonn_hunkjonn].filter(Boolean).map(x=>x.toLowerCase()));
   const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x)||NEG.has(x))&&(sårtOrd||!SÅRT.test(w.join(' ')))&&(wc!=='adjektiv'||w.some(x=>adjFormer.has(x)))};
   let ex=o.ex.find(okEx)||'';
   if(!ex){
