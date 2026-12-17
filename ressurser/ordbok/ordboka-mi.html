@@ -6,7 +6,7 @@
 <title>Ordboka mi</title>
 <meta name="claude:search" content="En enkel ordbok-app for elever som lærer norsk. Eleven sier eller skriver et ord på morsmålet sitt og får det norske ordet på bokmål eller nynorsk, med alle bøyningsformer: substantiv i entall og flertall, ubestemt og bestemt form, verb i infinitiv, presens, preteritum og perfektum, og adjektiv med gradbøying. Har uttale, eksempelsetning og en liste over egne ord.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16211f);--page:light-dark(#f5f2ec,#0e1715);--ink:light-dark(#1d2a28,#e6efed);--soft:light-dark(#5d6b68,#a3b3af);--sun:light-dark(#fde68a,#4a3d12);--navy:light-dark(#facc15,#fde047);--tom:light-dark(#facc15,#fde047);--ontint:#1d2a28;--card:light-dark(#f5f2ec,#0e1715);--line:light-dark(#e4e0d8,#2c3d3a);--act:light-dark(#c2410c,#fb923c);--onact:light-dark(#ffffff,#1d1208)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16211f);--page:light-dark(#ffffff,#0e1715);--ink:light-dark(#1d2a28,#e6efed);--soft:light-dark(#5d6b68,#a3b3af);--sun:light-dark(#fde68a,#4a3d12);--navy:light-dark(#facc15,#fde047);--tom:light-dark(#facc15,#fde047);--ontint:#1d2a28;--card:light-dark(#f4f4f5,#0e1715);--line:light-dark(#e4e4e7,#2c3d3a);--box:light-dark(0 1px 3px rgba(0,0,0,.06),none);--act:light-dark(#c2410c,#fb923c);--onact:light-dark(#ffffff,#1d1208)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -28,7 +28,7 @@ body{background:var(--page);padding-bottom:150px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg button{background:transparent;color:var(--soft);min-height:36px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
-.card{background:var(--bg);border-radius:28px;padding:18px 20px 14px;margin-top:4px}
+.card{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:18px 20px 14px;margin-top:4px}
 .search{display:flex;flex-direction:column;gap:8px}
 .inrow{display:flex;align-items:flex-start;gap:6px}
 .search input{flex:1;border:0;background:transparent;font-size:clamp(26px,6vw,34px);padding:4px 0;color:var(--ink);outline:none}
@@ -42,10 +42,10 @@ body{background:var(--page);padding-bottom:150px}
 .hint:empty{min-height:0;margin:0}
 .kbtip{font-size:14px;margin:4px 0 0;opacity:.85}
 /* nederste linje: språk og mikrofon, slik som i en oversetter-app */
-.dock{position:fixed;left:0;right:0;bottom:0;background:var(--page);padding:10px 16px calc(14px + env(safe-area-inset-bottom));z-index:5}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--page);border-top:1px solid var(--line);padding:10px 16px calc(14px + env(safe-area-inset-bottom));z-index:5}
 .dock .in{max-width:680px;margin:0 auto}
 .langbar{display:flex;align-items:center;gap:8px}
-.pill{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:18px;background:var(--bg);font-weight:600;font-size:17px;position:relative;overflow:hidden}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);font-weight:600;font-size:17px;position:relative;overflow:hidden}
 .pill select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .pill .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px}
 .pill .nm::after{content:" ▾";color:var(--soft);font-size:13px}
@@ -106,7 +106,7 @@ body{background:var(--page);padding-bottom:150px}
 main.wrap{padding-top:16px;padding-bottom:20px}
 .empty{color:var(--soft);text-align:center;padding:30px 0}
 .empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
-.alts{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px;margin-bottom:16px}
+.alts{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--box);border-radius:20px;padding:16px;margin-bottom:16px}
 .alts h2{font-size:22px;margin:0 0 4px}
 .alts p{margin:0 0 12px;font-size:15px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
@@ -120,7 +120,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .sugg span{font-weight:700;font-size:15px}
 .sugg button{background:var(--sun);color:var(--ink);min-height:40px;padding:0 14px;border-radius:99px;font-size:16px}
 .count{display:inline-block;background:var(--navy);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:10px}
-.res{background:var(--bg);border-radius:28px;padding:22px}
+.res{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:22px}
 .head{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .word{font-weight:800;font-size:clamp(42px,9vw,72px);line-height:1;color:var(--ink)}
 .spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--sun);color:var(--ink);display:grid;place-items:center}
@@ -163,7 +163,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 @keyframes b{to{transform:translateY(-10px)}}
 .err{background:var(--card);border-radius:18px;padding:18px}
 .err a{color:var(--ink);font-weight:700}
-.kv{background:var(--bg);color:var(--ink);border-radius:22px;padding:20px}
+.kv{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:var(--box);border-radius:22px;padding:20px}
 .kv h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}
 .kv p{margin:0 0 14px;font-size:17px;font-weight:700}
 .kvb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
