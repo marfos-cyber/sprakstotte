@@ -6,7 +6,7 @@
 <title>Ordboka mi</title>
 <meta name="claude:search" content="En enkel ordbok-app for elever som lærer norsk. Eleven sier eller skriver et ord på morsmålet sitt og får det norske ordet på bokmål eller nynorsk, med alle bøyningsformer: substantiv i entall og flertall, ubestemt og bestemt form, verb i infinitiv, presens, preteritum og perfektum, og adjektiv med gradbøying. Har uttale, eksempelsetning og en liste over egne ord.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16211f);--page:light-dark(#ffffff,#0e1715);--ink:light-dark(#1d2a28,#e6efed);--soft:light-dark(#5d6b68,#a3b3af);--sun:light-dark(#fde68a,#4a3d12);--navy:light-dark(#facc15,#fde047);--tom:light-dark(#facc15,#fde047);--ontint:#1d2a28;--card:light-dark(#f4f4f5,#0e1715);--line:light-dark(#e4e4e7,#2c3d3a);--box:light-dark(0 1px 3px rgba(0,0,0,.06),none);--act:light-dark(#c2410c,#fb923c);--onact:light-dark(#ffffff,#1d1208)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16211f);--page:light-dark(#ffffff,#0e1715);--ink:light-dark(#1d2a28,#e6efed);--soft:light-dark(#5d6b68,#a3b3af);--sun:light-dark(#facc15,#fde047);--navy:light-dark(#facc15,#fde047);--tom:light-dark(#facc15,#fde047);--ontint:#1d2a28;--card:light-dark(#f4f4f5,#0e1715);--line:light-dark(#e4e4e7,#2c3d3a);--box:light-dark(0 1px 3px rgba(0,0,0,.06),none);--act:light-dark(#c2410c,#fb923c);--onact:light-dark(#ffffff,#1d1208)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -24,10 +24,10 @@ button{cursor:pointer;touch-action:manipulation;border:0;border-radius:14px;min-
 body{background:var(--page);padding-bottom:150px}
 .top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
 .logo{font-size:22px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--ink)}
-.logo i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--ontint);font-style:normal;font-size:17px;font-weight:700}
+.logo i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--act);color:var(--onact);font-style:normal;font-size:17px;font-weight:700}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px}
 .seg button{background:transparent;color:var(--soft);min-height:36px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--ontint)}
 .card{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:18px 20px 14px;margin-top:4px}
 .search{display:flex;flex-direction:column;gap:8px}
 .inrow{display:flex;align-items:flex-start;gap:6px}
@@ -118,12 +118,12 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .tabs button[aria-pressed=true] .n{background:var(--tom)}
 .sugg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .sugg span{font-weight:700;font-size:15px}
-.sugg button{background:var(--sun);color:var(--ink);min-height:40px;padding:0 14px;border-radius:99px;font-size:16px}
+.sugg button{background:var(--sun);color:var(--ontint);min-height:40px;padding:0 14px;border-radius:99px;font-size:16px}
 .count{display:inline-block;background:var(--navy);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:10px}
 .res{background:var(--bg);border:1px solid var(--line);box-shadow:var(--box);border-radius:28px;padding:22px}
 .head{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .word{font-weight:800;font-size:clamp(42px,9vw,72px);line-height:1;color:var(--ink)}
-.spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--sun);color:var(--ink);display:grid;place-items:center}
+.spk{width:52px;height:52px;border-radius:50%;padding:0;background:var(--sun);color:var(--ontint);display:grid;place-items:center}
 .spk svg{width:26px;height:26px}
 .chip{display:inline-block;background:var(--tom);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
 .chip.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
@@ -139,8 +139,8 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .bt th{background:var(--card);font-weight:700;font-size:15px}
 .bt th.sub{font-weight:400;font-style:italic;font-size:14px}
 .bt td{font-size:20px;cursor:pointer;white-space:nowrap}
-.bt td:hover{background:var(--sun);color:var(--ink)}
-.bt td:hover i{color:var(--ink)}
+.bt td:hover{background:var(--sun);color:var(--ontint)}
+.bt td:hover i{color:var(--ontint)}
 .bt i{color:var(--soft);font-style:italic}
 .tip{font-size:13px;color:var(--soft);margin:0}
 .opt{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--tom)}
