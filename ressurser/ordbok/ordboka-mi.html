@@ -146,12 +146,13 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .opt{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--tom)}
 .opt a{color:var(--ink);font-weight:700}
 @media(max-width:600px){
- /* Mobil: hver bøyningsform i sin egen boks, to i bredden */
- .bt,.bt tbody{display:block;width:100%}
+ /* Mobil: bøyningsformene under hverandre i to kolonner: navnet på formen | formen */
+ .bt,.bt tbody,.bt tr{display:block;width:100%}
  .bt thead{display:none}
- .bt tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .bt td{display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;white-space:normal;background:var(--bg)}
- .bt td::before{content:attr(data-l);font-size:13px;color:var(--soft);font-style:italic}
+ .bt td{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:stretch;padding:0;border:2px solid var(--line);margin-top:-2px;white-space:normal;background:var(--bg)}
+ .bt tr td:first-child{margin-top:0}
+ .bt td::before{content:attr(data-l);display:flex;align-items:center;padding:8px 10px;font-size:14px;color:var(--soft);font-style:italic;background:var(--card);border-right:2px solid var(--line)}
+ .bt td>span{display:block;align-self:center;padding:8px 10px}
 }
 .ex{margin-top:20px;padding:14px 16px;border-left:5px solid var(--sun);background:var(--card);border-radius:0 14px 14px 0}
 .ex p{margin:0}.ex .t{color:var(--soft);font-size:15px;margin-top:4px}
@@ -768,7 +769,7 @@ function showOffline(word){
 }
 const SMALL=/^(en|ei|et|ein|eit|å|har|den\/det)\s+/i;
 function cell(v,label){
-  v=String(v??'').trim(); if(!v)return `<td data-l="${esc(label)}">–</td>`;
+  v=String(v??'').trim(); if(!v)return `<td data-l="${esc(label)}"><span>–</span></td>`;
   let pre='',post='',core=v; const m=core.match(SMALL); if(m){pre=m[1];core=core.slice(m[0].length)}
   if(core.endsWith('!')){post='!';core=core.slice(0,-1)}
   return `<td data-l="${esc(label)}" data-say="${esc(v.replace(/!$/,''))}" tabindex="0"><span>${pre?`<i>${esc(pre)}</i> `:''}${esc(core)}${post?`<i>!</i>`:''}</span></td>`;
