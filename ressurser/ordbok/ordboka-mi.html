@@ -146,10 +146,12 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .opt{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--tom)}
 .opt a{color:var(--ink);font-weight:700}
 @media(max-width:600px){
- .bt,.bt tbody,.bt tr{display:block;width:100%}
+ /* Mobil: hver bøyningsform i sin egen boks, to i bredden */
+ .bt,.bt tbody{display:block;width:100%}
  .bt thead{display:none}
- .bt td{display:flex;justify-content:space-between;gap:12px;border-width:0 0 2px;padding:10px 4px;white-space:normal}
- .bt td::before{content:attr(data-l);font-size:14px;color:var(--soft);font-style:italic;align-self:center}
+ .bt tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bt td{display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;white-space:normal;background:var(--bg)}
+ .bt td::before{content:attr(data-l);font-size:13px;color:var(--soft);font-style:italic}
 }
 .ex{margin-top:20px;padding:14px 16px;border-left:5px solid var(--sun);background:var(--card);border-radius:0 14px 14px 0}
 .ex p{margin:0}.ex .t{color:var(--soft);font-size:15px;margin-top:4px}
@@ -210,7 +212,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
  .meta{margin-top:8px}
  .ex{margin-top:14px;padding:10px 12px}
  .boy{margin-top:14px}.boy h3{font-size:16px}
- .bt td{font-size:17px;padding:8px 2px}
+ .bt td{font-size:17px}
  .alts{padding:12px;border-radius:16px}.alts h2{font-size:18px}.alts p{font-size:14px;margin-bottom:8px}
  .tabs{gap:8px}.tabs button{min-height:54px;padding:8px 10px}.tabs button b{font-size:18px}.tabs button .n{width:28px;height:28px}
  .kv{padding:14px;border-radius:18px}.kv h2{font-size:19px}.kv p{font-size:15px;margin-bottom:10px}
@@ -594,7 +596,11 @@ function buildTreff(a){
     ...inf.filter(x=>x.word_form&&x.tags.includes('Pres')&&!x.tags.includes('Pass')).map(x=>x.word_form)]);
   const PAST=new Set(['var','hadde','kunne','skulle','ville','måtte','ble','gikk','fikk','gjorde','sa','så','tok','kom',...inf.filter(x=>x.word_form&&x.tags.includes('Past')).map(x=>x.word_form)]);
   const SUBJ=/^(jeg|eg|du|han|hun|ho|vi|me|dere|de|dei|det|den|man|ein|en|alle|mange|barna|folk|mamma|pappa|læreren|eleven|elevene)\b/i;
-  const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x))};
+  // Hopp over negative, triste eller vonde eksempler (f.eks. «Jeg er ikke venn med deg lenger»)
+  const NEG=new Set(['ikke','ikkje','aldri','ingen','ingenting','inga','ingen','lenger','meir','mer']);
+  const SÅRT=/(?<!\p{L})(dø|død|døde|drep\p{L}*|slå|slår|skyt\p{L}*|våpen|kniv|blod|hat\p{L}*|sint|gråt\p{L}*|gråter|syk|sjuk|vondt|vond|redd|lei seg|ensom|einsam|fyll\p{L}*|øl|vin|sprit|røyk\p{L}*|naken|krig|fengsel|politi\p{L}*|stjel\p{L}*|tyv|dum|idiot|stygg|feit|tjukk|skilsmisse|begravelse|gravferd)(?!\p{L})/u;
+  const sårtOrd=SÅRT.test(lem.lemma.toLowerCase());
+  const okEx=t=>{const w=t.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/);return w.length>=3&&w.length<=11&&SUBJ.test(t)&&w.slice(1,4).some(x=>finite.has(x)||/^\p{L}+er$/u.test(x))&&!w.some(x=>PAST.has(x)||NEG.has(x))&&(sårtOrd||!SÅRT.test(w.join(' ')))};
   let ex=o.ex.find(okEx)||'';
   if(!ex){
     // Enkle setningsmønstre når ordboka ikke har et godt eksempel. Samme ord får alltid samme mønster.
@@ -817,7 +823,7 @@ function render(){
     <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Dette ordet har <b>flere riktige former</b>. Her ser du den vanligste. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle formene på ordbøkene.no</a></p>`:''}</div>
     <div class="foot">
       <button class="save" id="save">${saved?'✓ Lagret':'+ Lagre i ordene mine'}</button>
-      <span>${result.kildeOrdbok?(t.a2?(mal==='nn'?'Forklaringa er skriven på A2-nivå. Bøying og døme er frå Nynorskordboka. Omsettinga er frå Google Omsetjar.':'Forklaringen er skrevet på A2-nivå. Bøyning og eksempel er fra Bokmålsordboka. Oversettelsen er fra Google Oversetter.'):'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra Google Oversetter.'):'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
+      <span>${result.kildeOrdbok?(t.a2?(mal==='nn'?'Forklaringa er skriven på A2-nivå. Bøying og døme er frå Nynorskordboka. Omsettinga er frå '+(googleOK?'Google Omsetjar':'MyMemory')+'.':'Forklaringen er skrevet på A2-nivå. Bøyning og eksempel er fra Bokmålsordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
     </div>
   </article>`;
 }
