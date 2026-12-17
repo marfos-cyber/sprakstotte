@@ -5,97 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Språkstøtte – ressurser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f6f8;--flate:#ffffff;--tekst:#14181f;--dempet:#5d6675;--kant:#e3e6eb;
-  --primar:#0f4c5c;--primar-lys:#e6f0f2;--fokus:#2b7a8c;
+  --bg:#f3f7f6;--flate:#ffffff;--tekst:#13201d;--dempet:#566461;--kant:#dfe7e5;
+  --primar:#05665c;--mork:#02442f;--fokus:#0a8f7f;--sol:#ffd54a;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;color:var(--tekst);background:var(--bg);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 
-/* Toppfelt */
-.topp{background:var(--flate);border-bottom:1px solid var(--kant)}
-.topp .wrap{display:flex;align-items:center;gap:12px;height:60px}
-.merke{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
-.merke span.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--primar);color:#fff}
-.merke span.logo svg{width:17px;height:17px}
-
-/* Innledning */
-.intro{background:var(--flate);border-bottom:1px solid var(--kant);padding:40px 0 28px}
-.intro h1{margin:0;font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:700}
-.intro p{margin:8px 0 24px;color:var(--dempet);font-size:17px;max-width:620px}
-.sok{position:relative;max-width:560px}
-.sok svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--dempet);pointer-events:none}
-.sok input{width:100%;font:inherit;font-size:16px;padding:12px 14px 12px 42px;border:1px solid var(--kant);border-radius:8px;background:#fff;color:var(--tekst);transition:border-color .15s,box-shadow .15s}
-.sok input:focus{outline:none;border-color:var(--fokus);box-shadow:0 0 0 3px rgba(43,122,140,.18)}
-.faner{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
-.faner button{font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 14px;border-radius:999px;border:1px solid var(--kant);background:#fff;color:var(--dempet)}
-.faner button:hover{color:var(--tekst);border-color:#c9ced6}
-.faner button[aria-pressed="true"]{background:var(--primar);border-color:var(--primar);color:#fff}
-.faner button:focus-visible{outline:2px solid var(--fokus);outline-offset:2px}
+/* Toppfelt og velkomst */
+.helt{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#02442f 0%,#05665c 55%,#0a8f7f 100%);padding-bottom:44px}
+.helt::before,.helt::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.helt::before{width:420px;height:420px;right:-120px;top:-160px;background:radial-gradient(circle,rgba(255,213,74,.35),rgba(255,213,74,0) 70%)}
+.helt::after{width:360px;height:360px;left:-140px;bottom:-200px;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+.topp{position:relative;display:flex;align-items:center;height:68px}
+.merke{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.merke span.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--sol);color:var(--mork);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.merke span.logo svg{width:19px;height:19px}
+.intro{position:relative;padding-top:28px}
+.hilsen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.hilsen li{font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.hilsen li:first-child{background:var(--sol);border-color:var(--sol);color:var(--mork)}
+.intro h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:800;max-width:760px}
+.intro h1 em{font-style:normal;color:var(--sol)}
+.intro p{margin:14px 0 26px;font-size:18px;max-width:600px;color:rgba(255,255,255,.88)}
+.sok{position:relative;display:block;max-width:580px}
+.sok svg{position:absolute;left:18px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--primar);pointer-events:none}
+.sok input{width:100%;font:inherit;font-size:17px;padding:16px 18px 16px 50px;border:0;border-radius:14px;background:#fff;color:var(--tekst);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.sok input:focus{outline:3px solid var(--sol);outline-offset:2px}
+.faner{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.faner button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+.faner button:hover{background:rgba(255,255,255,.2)}
+.faner button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--mork)}
+.faner button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 
 /* Innhold */
-main.wrap{padding-top:28px;padding-bottom:56px}
-.linje{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.linje h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dempet)}
-.linje span{font-size:13px;color:var(--dempet)}
-.gruppe+.gruppe{margin-top:36px}
-.kort-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+main.wrap{position:relative;padding-top:36px;padding-bottom:64px}
+.linje{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.linje h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.015em}
+.linje span{font-size:13px;font-weight:600;color:var(--primar);background:#dff3ef;padding:3px 10px;border-radius:999px}
+.gruppe+.gruppe{margin-top:40px}
+.kort-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
 .kort{
-  position:relative;display:flex;flex-direction:column;height:100%;padding:20px;
-  background:var(--flate);border:1px solid var(--kant);border-radius:12px;text-decoration:none;
-  transition:border-color .15s,box-shadow .15s,transform .15s;
+  position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;
+  background:var(--flate);border-radius:20px;text-decoration:none;
+  box-shadow:0 2px 6px rgba(2,68,47,.06),0 10px 28px rgba(2,68,47,.07);
+  transition:box-shadow .18s,transform .18s;
 }
-.kort:hover{border-color:#cdd3da;box-shadow:0 6px 20px rgba(20,24,31,.07);transform:translateY(-2px)}
-.kort:focus-visible{outline:2px solid var(--fokus);outline-offset:2px}
-.ikon{display:grid;place-items:center;width:40px;height:40px;border-radius:9px;background:var(--ikon-bg);color:var(--ikon-fg);margin-bottom:16px}
-.ikon svg{width:20px;height:20px}
-.kort h3{margin:0 0 6px;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.kort p{margin:0;color:var(--dempet);font-size:14.5px;flex:1}
-.bunn{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--kant);font-size:13px}
-.etikett{font-weight:500;color:var(--dempet)}
-.apne{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--primar)}
-.apne svg{width:15px;height:15px;transition:transform .15s}
+.kort:hover{box-shadow:0 4px 10px rgba(2,68,47,.08),0 18px 40px rgba(2,68,47,.14);transform:translateY(-4px)}
+.kort:focus-visible{outline:3px solid var(--fokus);outline-offset:3px}
+.toppfelt{position:relative;height:96px;background:linear-gradient(135deg,var(--ikon-fg),color-mix(in srgb,var(--ikon-fg) 55%,#ffffff))}
+.toppfelt::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.14)}
+.ikon{position:absolute;left:22px;bottom:-26px;display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#fff;color:var(--ikon-fg);box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.ikon svg{width:28px;height:28px}
+.innhold{display:flex;flex-direction:column;flex:1;padding:40px 22px 22px}
+.kort h3{margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.kort p{margin:0;color:var(--dempet);font-size:15px;flex:1}
+.bunn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+.etikett{font-size:13px;font-weight:600;color:var(--ikon-fg);background:var(--ikon-bg);padding:4px 10px;border-radius:999px}
+.apne{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#fff;background:var(--ikon-fg);padding:9px 16px;border-radius:12px}
+.apne svg{width:16px;height:16px;transition:transform .18s}
 .kort:hover .apne svg{transform:translateX(3px)}
-.tom{background:var(--flate);border:1px dashed #cdd3da;border-radius:12px;padding:32px;text-align:center;color:var(--dempet)}
-.tom strong{display:block;color:var(--tekst);margin-bottom:4px}
+.tom{background:var(--flate);border-radius:20px;padding:36px;text-align:center;color:var(--dempet);box-shadow:0 10px 28px rgba(2,68,47,.07)}
+.tom strong{display:block;color:var(--tekst);font-size:18px;margin-bottom:4px}
 .tom code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:14px}
-footer{border-top:1px solid var(--kant);padding:20px 0;color:var(--dempet);font-size:13px;background:var(--flate)}
-@media (max-width:560px){.wrap{padding:0 16px}.intro{padding:28px 0 22px}.kort-liste{grid-template-columns:1fr}}
+.laster{background:var(--flate);border-radius:20px;padding:28px;color:var(--dempet);box-shadow:0 10px 28px rgba(2,68,47,.07)}
+footer{padding:24px 0 32px;color:var(--dempet);font-size:14px;text-align:center}
+@media (max-width:560px){.wrap{padding:0 16px}.helt{padding-bottom:36px}.intro p{font-size:17px}.kort-liste{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="topp">
+<header class="helt">
   <div class="wrap">
-    <div class="merke"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h4"/></svg></span>Språkstøtte</div>
+    <div class="topp">
+      <div class="merke"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 14h4"/></svg></span>Språkstøtte</div>
+    </div>
+    <div class="intro">
+      <ul class="hilsen" aria-label="Hei på flere språk">
+        <li lang="no">Hei!</li><li lang="en">Hello</li><li lang="ar" dir="rtl">مرحبا</li><li lang="fa" dir="rtl">سلام</li><li lang="ti">ሰላም</li><li lang="rw">Muraho</li><li lang="uk">Привіт</li><li lang="es">Hola</li>
+      </ul>
+      <h1>Verktøy som hjelper deg med <em>norsk</em></h1>
+      <p>Finn ord, skriv tekster og øv på språket – med støtte på morsmålet ditt.</p>
+      <label class="sok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="sok" type="search" placeholder="Hva vil du øve på?" aria-label="Søk etter ressurs">
+      </label>
+      <div class="faner" id="faner" role="group" aria-label="Filtrer på tema"></div>
+    </div>
   </div>
 </header>
 
-<section class="intro">
-  <div class="wrap">
-    <h1>Ressurser for språkstøtte</h1>
-    <p>Verktøy og læringsressurser for elever som trenger ekstra støtte i norsk.</p>
-    <label class="sok">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="sok" type="search" placeholder="Søk etter ressurs …" aria-label="Søk etter ressurs">
-    </label>
-    <div class="faner" id="faner" role="group" aria-label="Filtrer på tema"></div>
-  </div>
-</section>
+<main class="wrap" id="innhold" aria-live="polite"><p class="laster">Henter ressurser …</p></main>
 
-<main class="wrap" id="innhold" aria-live="polite"><p style="color:var(--dempet)">Henter ressurser …</p></main>
-
-<footer><div class="wrap">Språkstøtte · Læringsressurser</div></footer>
+<footer><div class="wrap">Språkstøtte · Læringsressurser for elever</div></footer>
 
 <script>
 const EIER = "marfos-cyber", REPO = "sprakstotte", MAPPE = "ressurser/";
 const PALETT = [
-  ["#e6f0f2", "#0f4c5c"], ["#eef0fb", "#3949ab"], ["#e8f5ee", "#1e7a46"],
-  ["#fdf1e6", "#b35a12"], ["#f6ecf7", "#8a3a8f"], ["#fdecee", "#b3263a"]
+  ["#e3f1ff", "#1565c0"], ["#dff3ef", "#05665c"], ["#fff0e0", "#d1560f"],
+  ["#f3e8fb", "#7b3fb0"], ["#ffe8ee", "#c2185b"], ["#e6f6e4", "#2e7d32"]
 ];
 const SVG = {
   bok: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
@@ -165,10 +177,10 @@ function tegnFaner() {
 function kort(a) {
   const [bg, fg] = PALETT[temaer.indexOf(a.tema) % PALETT.length];
   return '<li><a class="kort" href="' + encodeURI(a.sti) + '" style="--ikon-bg:' + bg + ';--ikon-fg:' + fg + '">' +
-    '<span class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ikonFor(a.tema + " " + a.navn) + '</svg></span>' +
-    '<h3>' + rens(a.navn) + '</h3>' +
+    '<div class="toppfelt"><span class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ikonFor(a.tema + " " + a.navn) + '</svg></span></div>' +
+    '<div class="innhold"><h3>' + rens(a.navn) + '</h3>' +
     '<p>' + rens(a.beskrivelse || "") + '</p>' +
-    '<span class="bunn"><span class="etikett">' + rens(a.tema) + '</span><span class="apne">Åpne ' + PIL + '</span></span>' +
+    '<span class="bunn"><span class="etikett">' + rens(a.tema) + '</span><span class="apne">Åpne ' + PIL + '</span></span></div>' +
     '</a></li>';
 }
 
