@@ -707,7 +707,7 @@ async function apiSearch(word,alts){
       if(x.eksempel){
         let out='';
         const r3=await gtrans(x.eksempel,tl,ml).catch(()=>null); out=r3?r3.main:'';
-        if(out&&x.oversettelse&&!out.includes(x.oversettelse))out+=' ('+x.ord+' = '+x.oversettelse+')';
+        if(out&&x.oversettelse){const kj=invis(x.oversettelse).toLowerCase().replace(/^(to|a|an|the)\s+/,'');const st=kj.length>4?kj.slice(0,kj.length-2):kj;if(st&&!out.toLowerCase().includes(st))out+=' ('+x.ord+' = '+x.oversettelse+')'}
         x.eksempel_oversatt=out;
       }
     }));
