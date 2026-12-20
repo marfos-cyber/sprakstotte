@@ -455,14 +455,19 @@ Legg også til feltet "forslag" på øverste nivå: Hvis ordet eleven skrev kan 
 Hvis du ikke finner noe ord, svar {"kilde":"...","treff":[],"forslag":[...]}.`;
 }
 let sokId=0;
+// Mikrofonen og mobiltastaturet skriver ofte stor forbokstav («Worked»). Da oversetter Google ordet feil («Arbeidet» -> et arbeid). Tysk beholder stor forbokstav.
+const litenForbokstav=w=>(src!=='no'&&lang==='de')||!/^\p{Lu}\p{Ll}+$/u.test(w)?w:(lang==='tr'&&src!=='no'?w.toLocaleLowerCase('tr'):w.toLowerCase());
+// Engelske fortidsformer (worked, went) er verb, ikke substantiv
+const EN_FORTID=new Set('used went gone bought brought wrote written ate eaten drank spoke spoken knew known took taken gave given came became began begun broke broken chose chosen did done drove driven flew flown forgot forgotten got had heard kept learnt lost made met paid ran said sang sat saw seen sent slept sold stole stolen swam taught threw thrown told understood was were woke won wore worn'.split(' '));
+const erEnFortid=w=>{w=w.toLowerCase();return EN_FORTID.has(w)||/^[a-z]{2,}[^e\W]ed$/.test(w)};
 async function search(raw,alts,keep){
   clearTimeout(autoT);
   alts=(alts||[]).filter(Boolean);
-  const word=nopunct((raw||'').trim()); if(!word)return;
+  const word=litenForbokstav(nopunct((raw||'').trim())); if(!word)return;
   if(!keep)kv=null;
   const my=++sokId;
   sistAuto=[word.toLowerCase(),mal,src,lang].join('|');
-  if(nopunct($('q').value)!==word)$('q').value=word;
+  if(nopunct($('q').value).toLowerCase()!==word.toLowerCase())$('q').value=word;
   $('qx').hidden=false;
   if(!sample&&(samplePromise||inClaude)){
     $('main').innerHTML='<div class="load"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Finner ordet …</div>';
@@ -794,10 +799,12 @@ async function apiSearch(word,alts,my){
         }catch(e){}
       }
     }
+    const fortid=!fromNorsk&&ml==='en'&&erEnFortid(word)&&harK('verb');
+    if(fortid){const f=treff.filter(x=>x.ordklasse!=='substantiv');treff.length=0;treff.push(...f)}
     if(!treff.length)throw new Error('none');
     // 3. Oversett tilbake til morsmålet
     await Promise.all(treff.map(async(x,i)=>{
-      if(i===0&&!fromNorsk)x.oversettelse=word;
+      if(i===0&&!fromNorsk&&!(fortid&&x.ordklasse==='verb'))x.oversettelse=word;
       else{
         const pre=x.ordklasse==='verb'?'å ':x.ordklasse==='substantiv'?((x.boying.entall_ubestemt||'').split(' ')[0]+' '):'';
         const ctx=(x.forklaring||'').replace(/\s*\(synonym.*$/,'').slice(0,90);
