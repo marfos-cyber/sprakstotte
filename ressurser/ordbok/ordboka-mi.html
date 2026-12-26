@@ -990,25 +990,34 @@ function findVoice(){
   try{
     const v=speechSynthesis.getVoices();
     const want=mal==='nn'?['nn','nb','no']:['nb','no','nn'];
+    const score=x=>{const n=x.name||'';let s=0;
+      if(/natural|neural|online/i.test(n))s+=40;      // Microsoft Edge: «Pernille Online (Natural)» o.l.
+      if(/google/i.test(n))s+=25;                      // Chrome: Google norsk
+      if(/pernille|finn|iselin|nora|henrik/i.test(n))s+=10;
+      if(/premium|enhanced|forbedret/i.test(n))s+=15;  // Apple: forbedrede stemmer
+      if(/compact|espeak|robot/i.test(n))s-=30;
+      if(x.localService===false)s+=5;
+      return s};
     for(const w of want){
       const list=v.filter(x=>(x.lang||'').toLowerCase().replace('_','-').startsWith(w));
-      if(list.length){return list.find(x=>/natural|online|neural/i.test(x.name))||list[0]}
+      if(list.length)return list.sort((a,b)=>score(b)-score(a))[0];
     }
   }catch(e){}
   return null;
 }
 try{noVoice=findVoice();speechSynthesis.onvoiceschanged=()=>{noVoice=findVoice()}}catch(e){}
-function say(text){
+function deviceSay(text){
   noVoice=findVoice()||noVoice;
-  if(noVoice){
-    try{const u=new SpeechSynthesisUtterance(text);u.voice=noVoice;u.lang=noVoice.lang;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);return}catch(e){}
-  }
+  if(!noVoice)return false;
+  try{const u=new SpeechSynthesisUtterance(text);u.voice=noVoice;u.lang=noVoice.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}
+}
+function say(text){
+  // Inne i Claude: Claudes stemme først (best kvalitet). Ellers: beste norske stemme på enheten.
   if(tts){
-    tts.speak(text,{language:'no',rate:.85}).catch(()=>tts.speak(text,{language:'nb',rate:.85}).catch(()=>{}));
-    noVoiceMsg();
+    tts.speak(text,{language:'no',rate:.9}).catch(()=>tts.speak(text,{language:'nb',rate:.9}).catch(()=>{if(!deviceSay(text))noVoiceMsg()}));
     return;
   }
-  noVoiceMsg();
+  if(!deviceSay(text))noVoiceMsg();
 }
 function noVoiceMsg(){
   $('hint').textContent='';
