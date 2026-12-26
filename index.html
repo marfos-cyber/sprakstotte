@@ -105,7 +105,8 @@ footer{padding:24px 0 32px;color:var(--dempet);font-size:14px;text-align:center}
 <footer><div class="wrap">Språkstøtte · Læringsressurser for elever</div></footer>
 
 <script>
-const EIER = "marfos-cyber", REPO = "sprakstotte", MAPPE = "ressurser/";
+// Eier og repo leses fra nettadressen, så siden virker også hvis repoet flyttes: eier.github.io/repo/ eller eier.github.io/
+const EIER = location.hostname.split(".")[0], REPO = location.pathname.split("/").slice(1, -1)[0] || location.hostname, MAPPE = "ressurser/";
 const PALETT = [
   ["#dfe9ff", "#3a5bd9"], ["#ffe3dc", "#e8533a"], ["#f1e4ff", "#8a4fd8"],
   ["#fff1c7", "#c98a00"], ["#dcf4f8", "#1a8aa0"], ["#ffe2f0", "#d0367f"]
