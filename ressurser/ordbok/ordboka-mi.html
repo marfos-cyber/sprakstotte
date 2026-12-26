@@ -128,6 +128,8 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .chip{display:inline-block;background:var(--tom);color:var(--ontint);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
 .chip.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .tr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+/* Ordet eleven skrev eller sa kommer først, det norske ordet etter = */
+.tr.inn .mt{order:-2}.tr.inn .eq{order:-1}
 .tr .eq{font-size:clamp(22px,3vw,30px);color:var(--soft);font-weight:500}
 .tr .mt{font-size:clamp(20px,2.6vw,26px);font-weight:600;color:var(--ink);line-height:1.1}
 .def{font-size:19px;margin:12px 0 0;max-width:60ch}
@@ -175,7 +177,7 @@ main.wrap{padding-top:16px;padding-bottom:20px}
 .kvb b{font-size:28px;line-height:1.1}
 .kvb .kvo{font-size:18px}
 .kvb small{font-size:15px;font-weight:400;color:var(--act)}
-.kvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:14px;font-size:16px}
+.kvbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 14px;font-size:16px}
 .kvseg{display:inline-flex;flex-wrap:wrap;gap:6px}
 .kvseg button{background:var(--bg);border:2px solid var(--line);min-height:44px;border-radius:12px}
 .kvseg button[aria-pressed=true]{background:var(--navy);color:var(--ontint);border-color:var(--navy)}
@@ -303,7 +305,7 @@ function initClaude(){
         const w=(spoken||partial||'').trim();
         if(reason==='stopped'||reason==='viewer_stopped'){
           $('hint').textContent=w?'':'Jeg hørte ikke noe ord. Prøv igjen, eller skriv ordet.';
-          if(w)search(w);
+          if(w)search(w,null,false,true);
         }else{showMicError(reason);if(reason==='unavailable'&&active==='no')noIdx++}
       }});
   }).catch(()=>{$('speakrow').hidden=false});
@@ -350,7 +352,7 @@ function micClick(which){
         else if(e&&e.error==='aborted'){$('hint').textContent=''}
         else if(e&&e.error==='language-not-supported'){$('hint').textContent='Nettleseren forstår ikke dette språket. Skriv ordet i stedet.'}
         else $('hint').textContent='Mikrofonen forsto ikke ordet. Prøv igjen.'};
-      rec.onend=()=>{listening=false;micLabel();if($('hint').textContent.startsWith('Jeg hører'))$('hint').textContent='';setTimeout(()=>{if($('q').value.trim())search($('q').value,srAlts)},500)};
+      rec.onend=()=>{listening=false;micLabel();if($('hint').textContent.startsWith('Jeg hører'))$('hint').textContent='';setTimeout(()=>{if($('q').value.trim())search($('q').value,srAlts,false,true)},500)};
       $('q').value='';srAlts=[];rec.start();
     }catch(e){kbHint()}
     return;
@@ -459,8 +461,42 @@ let sokId=0;
 const litenForbokstav=w=>(src!=='no'&&lang==='de')||!/^\p{Lu}\p{Ll}+$/u.test(w)?w:(lang==='tr'&&src!=='no'?w.toLocaleLowerCase('tr'):w.toLowerCase());
 // Engelske fortidsformer (worked, went) er verb, ikke substantiv
 const EN_FORTID=new Set('used went gone bought brought wrote written ate eaten drank spoke spoken knew known took taken gave given came became began begun broke broken chose chosen did done drove driven flew flown forgot forgotten got had heard kept learnt lost made met paid ran said sang sat saw seen sent slept sold stole stolen swam taught threw thrown told understood was were woke won wore worn'.split(' '));
+// Uregelmessige engelske verb -> grunnform (saw -> see), så riktig norsk verb blir funnet
+const EN_BASE=Object.fromEntries('saw:see seen:see went:go gone:go ate:eat eaten:eat bought:buy brought:bring wrote:write written:write drank:drink spoke:speak spoken:speak knew:know known:know took:take taken:take gave:give given:give came:come became:become began:begin begun:begin broke:break broken:break chose:choose chosen:choose did:do done:do drove:drive driven:drive flew:fly flown:fly forgot:forget forgotten:forget got:get had:have heard:hear kept:keep learnt:learn lost:lose made:make met:meet paid:pay ran:run said:say sang:sing sat:sit sent:send slept:sleep sold:sell stole:steal stolen:steal swam:swim taught:teach threw:throw thrown:throw told:tell understood:understand was:be were:be woke:wake won:win wore:wear worn:wear felt:feel found:find fell:fall thought:think stood:stand built:build caught:catch drew:draw drawn:draw grew:grow grown:grow held:hold hid:hide rode:ride rose:rise shot:shoot spent:spend blew:blow'.split(' ').map(p=>p.split(':')));
+const EN_TVETYDIG=new Set(['saw','felt','rose','shot','spoke','thought']);
+const BM_NN={se:'sjå',være:'vere',gjøre:'gjere',komme:'kome',spise:'ete',si:'seie',vite:'vite',jobbe:'jobbe',kjøpe:'kjøpe',lese:'lese',begynne:'byrje',velge:'velje',selge:'selje',fortelle:'fortelje',høre:'høyre',kjøre:'køyre',sove:'sove',miste:'miste',bli:'bli',leke:'leike',lage:'lage',svømme:'symje',stjele:'stele',våkne:'vakne',glemme:'gløyme',tenke:'tenkje',like:'like',elske:'elske',hete:'heite',vise:'vise',trenge:'trenge',reise:'reise',bruke:'bruke'};
+// Hvilken bøyd form er w av oppslagsordet? (gikk -> preteritum, biler -> ubestemt form flertall, større -> komparativ)
+function formNavn(x,w,utenImp){
+  if(!w||w===x.ord.toLowerCase())return '';
+  const nn=mal==='nn', E=nn?'eintal':'entall', F=nn?'fleirtal':'flertall', ut=[];
+  (x._former||[]).forEach(f=>{ if(f.w!==w)return; const T=f.t, h=k=>T.includes(k); let n='';
+    if(x.ordklasse==='verb')n=h('Pass')?'passiv':h('Inf')?'infinitiv':h('Pres')?'presens':h('Past')?'preteritum':h('Imp')?(utenImp?'':'imperativ'):h('<PresPart>')?'presens partisipp':h('<PerfPart>')?'perfektum partisipp':'';
+    else if(x.ordklasse==='substantiv')n=(h('Def')?'bestemt form ':h('Ind')?'ubestemt form ':'')+(h('Plur')?F:h('Sing')?E:'');
+    else if(x.ordklasse==='adjektiv')n=h('Cmp')?'komparativ':h('Sup')?'superlativ':h('Plur')?F:h('Def')?'bestemt form':h('Neuter')?(nn?'inkjekjønn':'intetkjønn'):'';
+    else n=nn?'bøygd form':'bøyd form';
+    if(n&&!ut.includes(n))ut.push(n)});
+  const u=ut.length>1?ut.filter(n=>n!=='imperativ'):ut;
+  return u.slice(0,2).join(' og ');
+}
+function settForm(x,w,utenImp){
+  const n=formNavn(x,w,utenImp); if(!n)return;
+  x.vis=w;x.visForm=n;
+  const q=(x._par||[]).find(q=>q.past===w||q.pp===w); if(q){if(q.past)x.boying.preteritum=q.past;if(q.pp)x.boying.presens_perfektum='har '+q.pp}
+}
+const EN_PARTISIPP=new Set('gone written eaten spoken known taken given begun broken chosen done driven flown forgotten seen stolen thrown worn'.split(' '));
 const erEnFortid=w=>{w=w.toLowerCase();return EN_FORTID.has(w)||/^[a-z]{2,}[^e\W]ed$/.test(w)};
-async function search(raw,alts,keep){
+const EN_TALL=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const EN_LIKT={eight:'ate',one:'won',red:'read',new:'knew',blue:'blew',through:'threw',war:'wore',maid:'made',herd:'heard',cent:'sent',scent:'sent',road:'rode',mist:'missed',past:'passed',aloud:'allowed',board:'bored',court:'caught',guest:'guessed',lead:'led',right:'write',sore:'saw'};
+// Engelske ord som høres like ut (ate/eight): mikrofonen kan ikke skille dem, så vis det andre som «Mente du»
+// Motsatt vei: «ate» kan også være «eight», «won» kan være «one» osv.
+const EN_LIKT_BAK={ate:'eight',won:'one',read:'red',knew:'new',blew:'blue',threw:'through',wore:'war',heard:'herd',rode:'road',write:'right',led:'lead',sent:'cent',passed:'past',missed:'mist',bored:'board',caught:'court',guessed:'guest',allowed:'aloud'};
+let hort=[];
+async function search(raw,alts,keep,mik){
+  hort=[];
+  if(mik&&src!=='no'&&lang==='en'){
+    let h=nopunct(String(raw||'').trim()).toLowerCase(); if(/^\d+$/.test(h)&&EN_TALL[+h])raw=h=EN_TALL[+h];
+    hort=[...new Set([EN_LIKT[h]||EN_LIKT_BAK[h],...(alts||[]).map(a=>String(a||'').toLowerCase())])].filter(a=>a&&a!==h&&/^[a-z]{2,}$/.test(a)).slice(0,3);
+  }
   clearTimeout(autoT);
   alts=(alts||[]).filter(Boolean);
   const word=litenForbokstav(nopunct((raw||'').trim())); if(!word)return;
@@ -516,9 +552,10 @@ async function sikreBeggeKI(word,r){
 const GLANG={fa:'fa-AF','rw-kb':'rw',tl:'tl',ku:'ku',kyk:'ceb'};
 const gcode=l=>GLANG[l]||l;
 // Oversettelse: Google først. Hvis Google er sperret eller ikke svarer (skjer på noen nettverk), brukes MyMemory.
-let googleOK=true;
+let googleOK=true, googleVent=0;
 async function gtrans(text,sl,tl){
-  if(googleOK){try{return await gtransGoogle(text,sl,tl)}catch(e){googleOK=false}}
+  if(!googleOK&&Date.now()>googleVent)googleOK=true;
+  if(googleOK){try{return await gtransGoogle(text,sl==='nn'?'no':sl,tl==='nn'?'no':tl)}catch(e){if(!/gt 400/.test(e&&e.message)){googleOK=false;googleVent=Date.now()+60000}}}
   return mmtrans(text,sl,tl);
 }
 async function mmtrans(text,sl,tl){
@@ -657,7 +694,9 @@ function buildTreff(a){
   const sig=new Map();let dup=false;
   pis.forEach(p=>(p.inflection||[]).forEach(x=>{if(!x.word_form||!x.tags.length)return;const k=x.tags.join('|');if(sig.has(k)&&sig.get(k)!==x.word_form)dup=true;else sig.set(k,x.word_form)}));
   const a2=a2Forkl(lem.lemma,wc);if(a2)forkl=a2;
-  return {a2:!!a2,valgfrie_former:dup,ord:lem.lemma,ordklasse:wc,kjonn:wc==='substantiv'?g:'',forklaring:forkl,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',_id:a.article_id};
+  const _par=wc==='verb'?pis.map(p=>{const h=t=>{const f=(p.inflection||[]).find(x=>x.word_form&&x.tags.length===1&&x.tags[0]===t);return f?f.word_form:''};return {past:h('Past'),pp:h('<PerfPart>')}}):[];
+  const _former=pis.flatMap(p=>(p.inflection||[]).filter(x=>x.word_form).map(x=>({w:x.word_form.toLowerCase(),t:x.tags||[]})));
+  return {_former,_par,a2:!!a2,valgfrie_former:dup,ord:lem.lemma,ordklasse:wc,kjonn:wc==='substantiv'?g:'',forklaring:forkl,boying:b,eksempel:ex,eksempel_oversatt:'',oversettelse:'',_id:a.article_id};
 }
 // Fagord fra A2-lista som ikke står i Ordbøkene (f.eks. «blanchere»): lag et treff fra lista
 function a2Treff(ord){
@@ -701,17 +740,30 @@ async function apiSearch(word,alts,my){
       const tv=await gtrans('to '+word,'en',tl).catch(()=>null);
       if(tv)[tv.main,...tv.alts].map(clean).filter(c=>c&&!c.includes(' ')).reverse().forEach(c=>{cands.splice(1,0,c)});
     }
+    // Nynorsk: Google gir ofte feil ord for engelske fortidsformer. Gå via bokmål (worked -> jobbet -> jobbe)
+    let baseLem='';
+    const enBase=!fromNorsk&&ml==='en'&&EN_BASE[word.toLowerCase()];
+    if(enBase){const tb=await gtrans('to '+enBase,'en',tl).catch(()=>null);let l=tb?clean(tb.main):'';if(dict==='nn')l=BM_NN[l]||l;if(l&&!l.includes(' ')){baseLem=l;cands.unshift(l)}}
+    if(dict==='nn'&&!fromNorsk&&!baseLem)cands=cands.flatMap(c=>BM_NN[c]&&BM_NN[c]!==c?[BM_NN[c],c]:[c]);
+    if(dict==='nn'&&!fromNorsk&&!baseLem&&ml==='en'&&erEnFortid(word)){try{
+      const tb=await gtrans(word,'en','no');
+      for(const id of (await ordbokGrunnform('bm',clean(tb.main))).slice(0,3)){const l=((await article('bm',id)).lemmas||[])[0];
+        if(l&&(l.paradigm_info||[]).some(p=>(p.tags||[])[0]==='VERB')){const g=l.lemma.toLowerCase();baseLem=BM_NN[g]||g;cands.unshift(baseLem);break}}
+    }catch(e){}}
     const oversatt=src==='no'||!!(t&&t.main);
     // Flere ord i svaret fra Google: prøv også hvert ord
     cands=cands.flatMap(c=>c.includes(' ')?[c,...c.split(' ').filter(w=>w.length>2)]:[c]);
     cands=[...new Set(cands.filter(Boolean))].slice(0,8);
     // 2. Slå opp i Ordbøkene
     const ids=[];
+    const norskForm=new Set();
     const svak=new Map(); // grunnform-treff: beholdes bare hvis grunnformen er et vanligere ord (lest -> lese, men ikke spise -> spis)
     const MAXT=4, per=cands.length>1?1:3;
-    for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<per&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){}
+    for(const c of cands){ if(ids.length>=MAXT)break; try{let n=0;(await ordbok(dict,c)).forEach(id=>{if(n<(c===baseLem?3:per)&&ids.length<MAXT&&!ids.includes(id)){ids.push(id);n++}})}catch(e){}
       // Ta også med grunnformen hvis kandidaten er en bøyd form
-      if(!fromNorsk&&ids.length<MAXT){const g=await ordbokGrunnform(dict,c);const ny=g.find(id=>!ids.includes(id));if(ny){ids.push(ny);svak.set(ny,c)}} }
+      if(!fromNorsk&&ids.length<MAXT){const g=await ordbokGrunnform(dict,c);const ny=g.find(id=>!ids.includes(id));if(ny){ids.push(ny);svak.set(ny,c)}}
+      // Norsk ord som også er en form av et verb (løp -> løpe, var -> være)
+      if(fromNorsk&&c===clean(word))(await ordbokGrunnform(dict,c)).filter(id=>!ids.includes(id)).slice(0,4).forEach(id=>{ids.push(id);norskForm.add(id)}) }
     // Prøv automatisk språkgjenkjenning hvis ingenting ble funnet
     if(!ids.length){
       const ta=await gtrans(word,'auto',tl).catch(()=>null);
@@ -745,10 +797,10 @@ async function apiSearch(word,alts,my){
     if(!ids.length && !fromNorsk){ try{(await ordbok(dict,clean(word))).slice(0,3).forEach(id=>ids.push(id));if(ids.length)fromNorsk=true}catch(e){} }
     if(gammel())return;
     if(!ids.length&&!ekstra.length&&!oversatt){showOffline(word);return}
-    if(!ids.length&&!ekstra.length){notFound(word,sugList);return}
+    if(!ids.length&&!ekstra.length){notFound(word,[...new Set([...hort,...sugList])]);return}
     if(ekstra.length&&src==='no')fromNorsk=true;
     const arts=await Promise.all(ids.map(id=>article(dict,id).catch(()=>null)));
-    const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean).filter(x=>!(svak.has(x._id)&&rangOrd(x.ord)>=rangOrd(svak.get(x._id))));
+    const treff=arts.filter(Boolean).map(buildTreff).filter(Boolean).filter(x=>!(svak.has(x._id)&&rangOrd(x.ord)>=rangOrd(svak.get(x._id)))).filter(x=>!norskForm.has(x._id)||(/^(verb|adjektiv)$/.test(x.ordklasse)&&rangOrd(x.ord)<4000&&/^(presens|preteritum|perfektum|komparativ|superlativ)/.test(formNavn(x,clean(word),true))));
     treff.push(...ekstra);
     // Skjul sjeldne ordklasser når A2-lista bare har ordet i én ordklasse (f.eks. «spise» som verb, ikke det sjeldne substantivet «en spise»)
     {const L=mal==='nn'?A2NN:A2;const ok=x=>{const ks=['s','v','a'].filter(k=>L[x.ord.toLowerCase()+'|'+k]);return !ks.length||ks.includes(A2K[x.ordklasse])};
@@ -799,18 +851,31 @@ async function apiSearch(word,alts,my){
         }catch(e){}
       }
     }
-    const fortid=!fromNorsk&&ml==='en'&&erEnFortid(word)&&harK('verb');
-    if(fortid){const f=treff.filter(x=>x.ordklasse!=='substantiv');treff.length=0;treff.push(...f)}
+    const fortid=!fromNorsk&&ml==='en'&&(erEnFortid(word)||!!enBase)&&harK('verb');
+    if(fortid){const tv=EN_TVETYDIG.has(word.toLowerCase()), hv=treff.some(x=>x.ordklasse==='verb'&&x.ord.toLowerCase()===baseLem);const f=treff.filter(x=>(tv||x.ordklasse!=='substantiv')&&!(hv&&x.ordklasse==='verb'&&x.ord.toLowerCase()!==baseLem));treff.length=0;treff.push(...f);
+      // Vis samme verbform som eleven sa: worked -> jobbet, gone -> gått
+      const part=EN_PARTISIPP.has(word.toLowerCase());
+      const sett=(x,q)=>{const v=q&&(part?q.pp:q.past);if(!v)return;x.vis=v;x.visForm=part?'perfektum partisipp':'preteritum';if(q.past)x.boying.preteritum=q.past;if(q.pp)x.boying.presens_perfektum='har '+q.pp};
+      const vb=treff.filter(x=>x.ordklasse==='verb');
+      vb.forEach(x=>{for(const c of cands){const q=(x._par||[]).find(q=>q.past===c||q.pp===c);if(q){sett(x,q);break}}});
+      if(!vb.some(x=>x.vis)){const x=etterFrekvens(vb,x=>x.ord)[0];sett(x,(x._par||[])[0])}}
+    // Vis alltid hvilken form det er når ordet ikke står i grunnform
+    if(!treff.some(x=>x.vis)){
+      const PRON=/^(jeg|eg|du|han|hun|ho|den|det|vi|me|dere|de|dei)\s+/;
+      const w=fromNorsk?clean(word):t&&t.main?clean(t.main).replace(PRON,''):'';
+      if(w&&!/\s/.test(w)&&(fromNorsk||!treff.some(x=>x.ord.toLowerCase()===w&&(x.a2||!treff.some(y=>y.a2&&formNavn(y,w,true))))))treff.forEach(x=>settForm(x,w,!fromNorsk));
+    }
+    const enKlasse=new Set(treff.map(x=>x.ordklasse)).size===1;
     if(!treff.length)throw new Error('none');
     // 3. Oversett tilbake til morsmålet
     await Promise.all(treff.map(async(x,i)=>{
-      if(i===0&&!fromNorsk&&!(fortid&&x.ordklasse==='verb'))x.oversettelse=word;
+      if((x.vis&&!fromNorsk)||(i===0&&!fromNorsk&&!(fortid&&x.ordklasse==='verb')))x.oversettelse=word;
       else{
         const pre=x.ordklasse==='verb'?'å ':x.ordklasse==='substantiv'?((x.boying.entall_ubestemt||'').split(' ')[0]+' '):'';
         const ctx=(x.forklaring||'').replace(/\s*\(synonym.*$/,'').slice(0,90);
         const q=(pre+x.ord).trim()+(ctx?' ('+ctx+')':'');
         const r2=await gtrans(q,tl,ml).catch(()=>null);
-        let o=r2?r2.main:''; o=o.replace(/\s*[(（].*$/s,'').trim();
+        let o=r2?r2.main:''; if(x.vis&&(enKlasse||x.ordklasse!=='verb')){const rv=await gtrans(x.vis,tl,ml).catch(()=>null);if(rv&&rv.main&&rv.main.toLowerCase()!==x.vis)o=rv.main} o=o.replace(/\s*[(（].*$/s,'').trim();
         if(!o){const r4=await gtrans(x.ord,tl,ml).catch(()=>null);o=r4?r4.main:''}
         if(o&&o.toLowerCase()===x.ord.toLowerCase()&&x.forklaring&&!/^(samme som|motsatt av|se også)/.test(x.forklaring)){const r5=await gtrans(x.forklaring,tl,ml).catch(()=>null);if(r5&&r5.main)o=r5.main.replace(/[.!]+$/,'')}
         if(o&&word===word.toLowerCase())o=o.charAt(0).toLowerCase()+o.slice(1);
@@ -819,13 +884,13 @@ async function apiSearch(word,alts,my){
       if(x.eksempel){
         let out='';
         const r3=await gtrans(x.eksempel,tl,ml).catch(()=>null); out=r3?r3.main:'';
-        if(out&&x.oversettelse){const kj=invis(x.oversettelse).toLowerCase().replace(/^(to|a|an|the)\s+/,'');const st=kj.length>4?kj.slice(0,kj.length-2):kj;if(st&&!out.toLowerCase().includes(st))out+=' ('+x.ord+' = '+x.oversettelse+')'}
+        if(out&&x.oversettelse&&!x.vis){const kj=invis(x.oversettelse).toLowerCase().replace(/^(to|a|an|the)\s+/,'');const st=kj.length>4?kj.slice(0,kj.length-2):kj;if(st&&!out.toLowerCase().includes(st))out+=' ('+x.ord+' = '+x.oversettelse+')'}
         x.eksempel_oversatt=out;
       }
     }));
     if(gammel())return;
-    const sortert=etterFrekvens(treff,x=>x.ord);if(fromNorsk){const w0=clean(word);sortert.sort((a,b)=>(b.ord.toLowerCase()===w0)-(a.ord.toLowerCase()===w0))}
-    result={kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:ekstra.length?[]:etterFrekvens(sugList.filter(x=>x!==usedSug&&x.toLowerCase()!==word.toLowerCase())).slice(0,4)};pick=0;render();
+    const sortert=etterFrekvens(treff,x=>x.ord);if(!fromNorsk)sortert.sort((a,b)=>!!b.vis-!!a.vis);if(fromNorsk){const w0=clean(word),p=x=>x.ord.toLowerCase()===w0?(x.a2||!/^(substantiv|verb|adjektiv)$/.test(x.ordklasse)?0:2):x.vis&&(x.a2||rangOrd(x.ord)<300)?1:3;sortert.sort((a,b)=>p(a)-p(b))}
+    result={fraNorsk:fromNorsk,kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:[...hort,...(ekstra.length?[]:etterFrekvens(sugList.filter(x=>x!==usedSug&&!hort.includes(x)&&x.toLowerCase()!==word.toLowerCase())))].slice(0,4)};pick=0;render();
   }catch(e){if(!gammel())showOffline(word,true)}
 }
 function sugChips(list){return list.length?`<div class="sugg"><span>Mente du:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
@@ -883,33 +948,34 @@ function render(){
   const t=T[pick];
   const N=idx.length;
   const bar=flere?`<div class="kvbar"><span>«${esc(result.kilde)}» kan være:</span><div class="kvseg" role="group" aria-label="Ordklasse">${kl.map(k=>`<button type="button" data-kv="${esc(k)}" aria-pressed="${k===kv}">${esc(kNavn(k))}</button>`).join('')}</div></div>`:'';
-  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord${flere?' som er '+esc(kNavn(kv).toLowerCase()):''}</h2><div class="tabs">${idx.map((i,n)=>[T[i],i,n]).map(([x,i,n])=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${n+1}</span><span><b>${esc(x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(liten(x.oversettelse))+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
+  const tabs=N>1?`<div class="alts"><h2>Fant ${N} ord${flere?' som er '+esc(kNavn(kv).toLowerCase()):''}</h2><div class="tabs">${idx.map((i,n)=>[T[i],i,n]).map(([x,i,n])=>`<button data-i="${i}" aria-pressed="${i===pick}"><span class="n">${n+1}</span><span><b>${esc(x.vis||x.ord)}</b><small>${esc(x.ordklasse)}${x.oversettelse?' · <span dir="auto">'+esc(liten(x.oversettelse))+'</span>':''}</small></span></button>`).join('')}</div></div>`:'';
   const cnt='';
   const forms=boyTable(t);
   const saved=mine.some(m=>m.ord===t.ord&&m.mal===mal);
   const fs=(result.forslag||[]).filter(Boolean);
   const sugNote=(result.sug||fs.length)?`<div class="opt" style="margin:0 0 12px">${result.sug?`Fant ikke «${esc(result.kilde)}». Viser treff for <b>${esc(result.sug)}</b>.`:''}${sugChips(fs)}</div>`:'';
-  $('main').innerHTML=`${sugNote}<article class="res">${cnt}
+  $('main').innerHTML=`${sugNote}${bar}<article class="res">${cnt}
     <div class="head">
-      <div class="tr"><span class="word">${esc(t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(liten(t.oversettelse||t.betydning||result.kilde))}</span></div>
+      <div class="tr${src!=='no'&&!result.fraNorsk?' inn':''}"><span class="word">${esc(t.vis||t.ord)}</span><span class="eq">=</span><span class="mt" dir="auto">${esc(liten(t.oversettelse||t.betydning||result.kilde))}</span></div>
       <button class="spk" id="spk" aria-label="Hør ordet" title="Hør ordet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     </div>
+    ${t.vis?`<p class="def"><b>${esc(t.visForm)}</b> av <b>${esc(visOrd(t))}</b></p>`:''}
     ${t.forklaring?`<p class="def">${esc(/^verb/i.test(t.ordklasse||'')&&!/^(å|samme som|motsatt av|se også)\s/i.test(t.forklaring)?'å '+t.forklaring.charAt(0).toLowerCase()+t.forklaring.slice(1):t.forklaring)}</p>`:''}
     <div class="meta"><span class="chip">${esc(t.ordklasse)}</span>${t.kjonn?`<span class="chip alt">${esc(t.kjonn)}</span>`:''}<span class="chip alt">${malNavn()}</span></div>
-    ${t.eksempel?`<div class="ex"><p><b>${esc(t.eksempel)}</b></p><p class="t" dir="auto">${esc(t.eksempel_oversatt||'')}</p></div>`:''}
     <div class="boy"><h3>Bøyning</h3>${forms}<p class="tip">Trykk på en form for å høre den.</p>${t.valgfrie_former===true?`<p class="opt">Ordet har <b>flere riktige former</b>. <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Se alle</a></p>`:''}</div>
+    ${t.eksempel?`<div class="ex"><p><b>${esc(t.eksempel)}</b></p><p class="t" dir="auto">${esc(t.eksempel_oversatt||'')}</p></div>`:''}
     <div class="foot">
       <button class="save" id="save">${saved?'✓ Lagret':'+ Lagre i ordene mine'}</button>
       <span>${result.kildeOrdbok?(t.a2?(mal==='nn'?'Forklaringa er skriven på A2-nivå. Bøying og døme er frå Nynorskordboka. Omsettinga er frå '+(googleOK?'Google Omsetjar':'MyMemory')+'.':'Forklaringen er skrevet på A2-nivå. Bøyning og eksempel er fra Bokmålsordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Bøyning, forklaring og eksempel er fra Bokmålsordboka/Nynorskordboka. Oversettelsen er fra '+(googleOK?'Google Oversetter':'MyMemory')+'.'):'Svarene er laget av KI og kan ha feil.'} <a href="https://ordbokene.no/nob/${mal}/${encodeURIComponent(t.ord)}" target="_blank" rel="noopener">Sjekk i Ordbøkene</a></span>
     </div>
-  </article>${bar}${tabs}`;
+  </article>${tabs}`;
 }
 $('main').addEventListener('keydown',e=>{const f=e.target.closest('td[data-say]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();say(f.dataset.say)}});
 $('main').addEventListener('click',e=>{
   const sg=e.target.closest('[data-sug]'); if(sg){search(sg.dataset.sug);return}
   const kb=e.target.closest('[data-kv]'); if(kb){kv=kb.dataset.kv;pick=result.treff.findIndex(x=>klasse(x)===kv);render();try{$('main').scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}return}
   const tab=e.target.closest('.tabs button'); if(tab){pick=+tab.dataset.i;render();return}
-  if(e.target.closest('#spk')){say(result.treff[pick].ord);return}
+  if(e.target.closest('#spk')){const t=result.treff[pick];say(t.vis||t.ord);return}
   const f=e.target.closest('td[data-say]'); if(f){say(f.dataset.say);return}
   if(e.target.closest('#save')){
     const t=result.treff[pick];
