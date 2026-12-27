@@ -796,6 +796,8 @@ async function apiSearch(word,alts,my){
     let usedSug='', sugList=[];
     if(t&&t.fix&&t.fix.toLowerCase()!==word.toLowerCase())sugList.push(t.fix);
     // Lignende ord i ordboka som forslag (når eleven skriver på norsk)
+    // Ord fra A2-lista som nesten er likt (mikrofonen hører «armer», eleven mente «armere»): vis dem først i «Mente du»
+    const a2Sug=[];if((kilde==='no'||fromNorsk)&&clean(word).length>=4){const w0=clean(word),L=mal==='nn'?A2NN:A2;Object.keys(L).map(k=>k.split('|')[0]).filter(k=>k!==w0&&!k.includes(' ')&&(k.startsWith(w0)||w0.startsWith(k))&&Math.abs(k.length-w0.length)<=2&&rangOrd(k)>=rangOrd(w0)).forEach(k=>{if(!a2Sug.includes(k))a2Sug.push(k)})}
     if(kilde==='no'||fromNorsk){ try{
       const sr0=await fetch('https://ord.uib.no/api/suggest?q='+encodeURIComponent(clean(word))+'&dict='+dict+'&n=6&include=efis'); const sj0=await sr0.json();
       const exact=((sj0.a&&sj0.a.exact)||[]).map(x=>Array.isArray(x)?x[0]:x);
@@ -907,7 +909,7 @@ async function apiSearch(word,alts,my){
     }));
     if(gammel())return;
     const sortert=etterFrekvens(treff,x=>x.ord);if(!fromNorsk){const hoved=t&&t.main?clean(t.main):'';sortert.sort((a,b)=>(!!b.vis-!!a.vis)||((b.ord.toLowerCase()===hoved)-(a.ord.toLowerCase()===hoved)))}if(fromNorsk){const w0=clean(word),onsk=/^(en|ei|et|ein|eit)\s/i.test(word)?'substantiv':/^å\s/i.test(word)?'verb':'',p=x=>onsk&&x.ordklasse===onsk&&x.ord.toLowerCase()===w0?-1:x.ord.toLowerCase()===w0?(x.a2||!/^(substantiv|verb|adjektiv)$/.test(x.ordklasse)?0:2):x.vis&&(x.a2||rangOrd(x.ord)<300)?1:3;sortert.sort((a,b)=>p(a)-p(b))}
-    result={fraNorsk:fromNorsk,kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:[...hort,...(ekstra.length?[]:etterFrekvens(sugList.filter(x=>x!==usedSug&&!hort.includes(x)&&x.toLowerCase()!==word.toLowerCase())))].slice(0,4)};pick=0;render();
+    result={fraNorsk:fromNorsk,kilde:word,treff:sortert,kildeOrdbok:true,sug:(usedSug&&usedSug.toLowerCase()!==clean(word)?usedSug:''),forslag:[...new Set([...hort,...a2Sug.slice(0,2),...(ekstra.length?[]:etterFrekvens(sugList.filter(x=>x!==usedSug&&!hort.includes(x)&&x.toLowerCase()!==word.toLowerCase())))])].slice(0,4)};pick=0;render();
   }catch(e){if(!gammel())showOffline(word,true)}
 }
 function sugChips(list){return list.length?`<div class="sugg"><span>Mente du:</span>${list.map(w=>`<button type="button" data-sug="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
